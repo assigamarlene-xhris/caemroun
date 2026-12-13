@@ -6,6 +6,7 @@ import { adminInbox, notify } from "./notify";
 import { fromLocalInput, slugify } from "./format";
 import { isValidMapUrl } from "./maps";
 import { isTagKey } from "./tags";
+import { isPassColor } from "./ticket-colors";
 
 /**
  * Opérations communes aux événements et à leurs tickets, utilisées par l'admin ET par l'espace organisateur.
@@ -91,6 +92,7 @@ export async function saveEvent(formData: FormData, ctx: OpsCtx) {
     venue,
     city,
     mapUrl: mapUrl || null,
+    artists: str(formData, "artists").slice(0, 120) || null,
     organizerName,
     description: String(formData.get("description") ?? "").trim(),
     conditions: String(formData.get("conditions") ?? "").trim(),
@@ -173,6 +175,7 @@ export async function saveTicketType(formData: FormData, ctx: OpsCtx) {
     salesStart: fromLocalInput(str(formData, "salesStart")),
     salesEnd: fromLocalInput(str(formData, "salesEnd")),
     tag: isTagKey(str(formData, "tag")) ? str(formData, "tag") : null,
+    color: isPassColor(str(formData, "color")) ? str(formData, "color") : null,
     autoTags: checked(formData, "autoTags"),
   };
   const badgeIds = ids(formData, "badgeIds").map((b) => ({ id: b }));

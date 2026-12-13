@@ -29,6 +29,11 @@ export function EventForm({ event, badges = [], action = saveEventAction, organi
             <label className="label" htmlFor="title">Titre de l'événement</label>
             <input id="title" name="title" required defaultValue={event?.title} className="input" placeholder="Ex : Concert Homecoming" />
           </div>
+          <div>
+            <label className="label" htmlFor="artists">Artiste(s) à l'affiche (optionnel)</label>
+            <input id="artists" name="artists" defaultValue={event?.artists ?? ""} className="input" placeholder="Ex : Fally Ipupa · Tiakola · Tayc" />
+            <p className="hint">Affiché sur le billet envoyé par e-mail. Séparez les noms par « · ».</p>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="startsAt">Date et heure (heure du Cameroun)</label>

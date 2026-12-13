@@ -45,6 +45,7 @@ export function eventJsonLd(e: {
   venue: string;
   city: string;
   mapUrl?: string | null;
+  artists?: string | null;
   organizerName: string;
   posterUrl: string | null;
   tickets: { name: string; price: number; available: boolean; salesStart: Date | null; salesEnd: Date | null }[];
@@ -65,6 +66,7 @@ export function eventJsonLd(e: {
       address: { "@type": "PostalAddress", addressLocality: e.city },
     },
     image: e.posterUrl ? [absoluteUrl(e.posterUrl)] : undefined,
+    performer: e.artists ? e.artists.split(/[·,|]/).map((n) => n.trim()).filter(Boolean).map((name) => ({ "@type": "PerformingGroup", name })) : undefined,
     organizer: { "@type": "Organization", name: e.organizerName },
     url,
     offers: e.tickets.map((t) => ({

@@ -37,6 +37,7 @@ type Ticket = {
   state: TicketState;
   badges: PublicBadge[];
   tags: TagKey[];
+  accent: string;
 };
 
 type EventData = {
@@ -466,7 +467,7 @@ function TicketCard({ t, value, onChange }: { t: Ticket; value: number; onChange
   const buyable = t.state === "available" || t.state === "limited" || t.state === "almost";
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-card">
+    <div className="rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-card" style={{ borderLeft: `6px solid ${t.accent}` }}>
       <div className="flex min-h-[36px] items-center justify-between gap-3">
         <h3 className="text-[17px] font-extrabold uppercase">{t.name}</h3>
         <Badge state={t.state} />

@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
 import { fcfa, formatEventDate } from "@/lib/format";
+import { posterDataUrl } from "@/lib/poster";
 import { truncate } from "@/lib/seo";
 
 export const alt = "Affiche de l'événement";
@@ -8,38 +9,10 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamic = "force-dynamic";
 
-// Satori (le moteur d'image) lit PNG, JPEG et GIF ; pas WebP.
-const OK = /^image\/(png|jpe?g|gif)$/i;
-
-/** Affiche → data URL (les liens relatifs /api/media/… ne sont pas lisibles par le générateur d'image). */
-async function posterData(url: string | null): Promise<string | null> {
-  if (!url) return null;
-  try {
-    if (url.startsWith("/api/media/")) {
-      const m = await db.media.findUnique({ where: { id: url.split("/").pop() ?? "" } });
-      if (!m || !OK.test(m.mime) || m.data.length > 4_000_000) return null;
-      return `data:${m.mime};base64,${Buffer.from(m.data).toString("base64")}`;
-    }
-    if (/^https:\/\//i.test(url)) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4000);
-      const res = await fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
-      const mime = (res.headers.get("content-type") || "").split(";")[0];
-      if (!res.ok || !OK.test(mime)) return null;
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length > 4_000_000) return null;
-      return `data:${mime};base64,${buf.toString("base64")}`;
-    }
-  } catch {
-    /* affiche illisible : on génère l'image sans elle */
-  }
-  return null;
-}
-
 export default async function Image({ params }: { params: { slug: string } }) {
   const e = await db.event.findUnique({ where: { slug: params.slug }, include: { ticketTypes: { where: { active: true } } } });
   const visible = !!e && e.published;
-  const poster = visible ? await posterData(e.posterUrl) : null;
+  const poster = visible ? await posterDataUrl(e.posterUrl) : null;
   const prices = visible ? e.ticketTypes.filter((t) => t.price > 0).map((t) => t.price) : [];
   const from = prices.length ? Math.min(...prices) : null;
 

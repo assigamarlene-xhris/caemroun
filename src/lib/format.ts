@@ -21,6 +21,12 @@ export function formatEventDate(d: Date) {
   return `${day} | ${formatTime(d)}`;
 }
 
+/** « Samedi 19 décembre 2026 » */
+export function formatLongDate(d: Date) {
+  const t = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TZ }).format(d);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 /** « 19 déc. 2026 à 00h00 » */
 export function formatShortDate(d: Date) {
   const day = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: TZ }).format(d);

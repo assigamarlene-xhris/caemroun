@@ -7,6 +7,7 @@ import { mapsLink } from "@/lib/maps";
 import { formatEventDate } from "@/lib/format";
 import { availability, isBuyable, releaseExpiredOrders, remaining } from "@/lib/orders";
 import { ticketTags } from "@/lib/tags";
+import { passPalette } from "@/lib/ticket-colors";
 import { eventJsonLd, jsonLdString, truncate, OG_DEFAULTS, OG_SIZE, SEO_DESC_MAX } from "@/lib/seo";
 import { EventView } from "./EventView";
 
@@ -54,6 +55,7 @@ export default async function EventPage({ params }: { params: { slug: string } }
     venue: event.venue,
     city: event.city,
     mapUrl: event.mapUrl,
+    artists: event.artists,
     organizerName: event.organizerName,
     posterUrl: event.posterUrl,
     tickets: event.ticketTypes.map((t) => ({
@@ -93,6 +95,7 @@ export default async function EventPage({ params }: { params: { slug: string } }
         state: availability(t, now),
         badges: toPublicBadges(t.badges),
         tags: ticketTags(t, event.ticketTypes),
+        accent: passPalette(t.name, t.color).bg,
       }))}
       />
     </>

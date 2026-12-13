@@ -1,22 +1,37 @@
 import QRCode from "qrcode";
 import { db } from "./db";
 import { SITE_NAME, SITE_URL } from "./env";
-import { fcfa, formatEventDate } from "./format";
+import { fcfa, formatLongDate, formatTime } from "./format";
 import { mailConfigured, sendMail } from "./mail";
 import { mapsLink } from "./maps";
+import { posterDataUrl } from "./poster";
+import { passPalette } from "./ticket-colors";
 
 const CONTACT = process.env.CONTACT_EMAIL || "contact@tikafrik.store";
+const PHONE = process.env.CONTACT_PHONE || "";
+const SOCIALS: [string, string | undefined][] = [
+  ["Instagram", process.env.SOCIAL_INSTAGRAM],
+  ["Facebook", process.env.SOCIAL_FACEBOOK],
+  ["TikTok", process.env.SOCIAL_TIKTOK],
+  ["YouTube", process.env.SOCIAL_YOUTUBE],
+  ["X", process.env.SOCIAL_X],
+];
+
+const BORDEAUX = "#3B0711";
+const RED = "#DC3330";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 
 /**
- * Envoie au client l'e-mail de confirmation avec ses tickets (numéro, identifiant unique, QR code).
+ * Envoie au client l'e-mail de confirmation avec ses billets numériques (un billet par ticket :
+ * affiche, numéro unique, QR code, catégorie, prix). Données lues dans la commande réelle.
  * Ne fait rien si la commande n'est pas payée, sans e-mail, ou déjà envoyée (sauf `force`).
  * Ne lève jamais d'erreur pour l'appelant sauf si `force` : un souci d'e-mail ne doit pas bloquer une vente.
  */
 export async function sendOrderTicketsEmail(orderId: string, opts: { force?: boolean } = {}) {
   const order = await db.order.findUnique({
     where: { id: orderId },
-    include: { event: true, tickets: { include: { ticketType: true }, orderBy: { createdAt: "asc" } } },
+    include: { event: true, items: true, tickets: { include: { ticketType: true }, orderBy: { createdAt: "asc" } } },
   });
   if (!order || order.status !== "PAID" || !order.customerEmail || order.tickets.length === 0) {
     if (opts.force) throw new Error("Commande non payée, sans e-mail ou sans ticket.");
@@ -29,106 +44,237 @@ export async function sendOrderTicketsEmail(orderId: string, opts: { force?: boo
   }
 
   const { event, tickets } = order;
-  const link = `${SITE_URL}/orders/${order.token}`;
-  const name = order.customerName?.trim() || "";
-  const when = formatEventDate(event.startsAt);
   const total = tickets.length;
+  const link = `${SITE_URL}/orders/${order.token}`;
   const map = mapsLink(event.venue, event.city, event.mapUrl);
+  const name = order.customerName?.trim() || "";
+  const dateLong = formatLongDate(event.startsAt);
+  const time = formatTime(event.startsAt);
+  const place = `${event.venue}, ${event.city.split(",")[0].trim()}`;
+  const artists = event.artists?.trim() || null;
+  const plural = total > 1;
 
-  const attachments = await Promise.all(
-    tickets.map(async (t, i) => ({
-      filename: `${t.code}.png`,
-      content: await QRCode.toBuffer(t.code, { width: 260, margin: 1, errorCorrectionLevel: "M" }),
+  // prix réellement payé par billet (ligne de commande), sinon prix actuel du pass
+  const paid = new Map(order.items.map((i) => [i.ticketTypeId, i.unitPrice]));
+  const priceOf = (t: (typeof tickets)[number]) => paid.get(t.ticketTypeId) ?? t.ticketType.price;
+
+  // catégories achetées : « 2 × Standard · 1 × Prestige »
+  const counts = new Map<string, number>();
+  for (const t of tickets) counts.set(t.ticketType.name, (counts.get(t.ticketType.name) ?? 0) + 1);
+  const categories = [...counts].map(([n, c]) => (c > 1 ? `${c} × ${n}` : n)).join(" · ");
+
+  // ── image de la partie gauche du billet : une par catégorie (couleur, nom, prix), avec l'affiche réelle
+  const poster = await posterDataUrl(event.posterUrl);
+  const arts = new Map<string, Buffer | null>();
+  const artKey = (t: (typeof tickets)[number]) => `${t.ticketTypeId}:${priceOf(t)}`;
+  for (const t of tickets) {
+    const key = artKey(t);
+    if (arts.has(key)) continue;
+    try {
+      const { renderTicketArt } = await import("./ticket-art");
+      arts.set(
+        key,
+        await renderTicketArt({
+          title: cut(event.title, 80),
+          artists: artists ? cut(artists, 70) : null,
+          category: cut(t.ticketType.name, 22),
+          price: fcfa(priceOf(t)),
+          dateLine: `${dateLong} · ${time.replace("h", "H")}`.toUpperCase(),
+          place: cut(place, 48),
+          poster,
+          palette: passPalette(t.ticketType.name, t.ticketType.color),
+        }),
+      );
+    } catch (e) {
+      console.error("[mail] image du billet impossible, version texte utilisée", e);
+      arts.set(key, null);
+    }
+  }
+  const artCid = (t: (typeof tickets)[number]) => `art-${t.ticketTypeId}-${priceOf(t)}@tikafrik`;
+
+  // ── un QR code par billet : il encode le code unique du ticket, lu par le scan existant
+  const attachments: { filename: string; content: Buffer; cid: string; contentDisposition: "inline" }[] = [];
+  for (const t of tickets) {
+    const img = arts.get(artKey(t));
+    if (img && !attachments.some((a) => a.cid === artCid(t))) {
+      attachments.push({ filename: `billet-${t.ticketType.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.png`, content: img, cid: artCid(t), contentDisposition: "inline" });
+    }
+  }
+  for (let i = 0; i < tickets.length; i++) {
+    attachments.push({
+      filename: `${tickets[i].code}.png`,
+      content: await QRCode.toBuffer(tickets[i].code, { width: 360, margin: 1, errorCorrectionLevel: "M" }),
       cid: `qr${i}@tikafrik`,
-      contentDisposition: "inline" as const,
-    })),
-  );
+      contentDisposition: "inline",
+    });
+  }
+
+  const artCell = (t: (typeof tickets)[number]) => {
+    const pal = passPalette(t.ticketType.name, t.ticketType.color);
+    return arts.get(artKey(t))
+      ? `<img src="cid:${artCid(t)}" width="380" alt="${esc(`${event.title} — ${t.ticketType.name} ${fcfa(priceOf(t))} — ${dateLong} ${time} — ${place}`)}" style="display:block;width:100%;height:auto;border:0">`
+      : `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="${pal.bg}"><tr><td style="padding:26px;font-family:Arial,Helvetica,sans-serif;color:${pal.fg}">
+        <div style="font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:${pal.accent}">${esc(t.ticketType.name)}</div>
+        <div style="margin-top:4px;font-size:30px;font-weight:700">${esc(fcfa(priceOf(t)))}</div>
+        <div style="margin-top:22px;font-size:24px;line-height:1.15;font-weight:700">${esc(cut(event.title, 80))}</div>
+        ${artists ? `<div style="margin-top:8px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${pal.accent}">${esc(artists)}</div>` : ""}
+        <div style="margin-top:20px;font-size:14px;font-weight:700">${esc(dateLong)} · ${esc(time)}</div>
+        <div style="margin-top:3px;font-size:13px;opacity:.85">${esc(place)}</div>
+      </td></tr></table>`;
+  };
 
   const ticketBlocks = tickets
-    .map(
-      (t, i) => `
-      <tr><td style="padding:0 32px 16px">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #E5E7EB;border-radius:12px">
-          <tr>
-            <td style="padding:16px" valign="top">
-              <p style="margin:0;font-size:12px;color:#6B7280">Ticket ${i + 1} sur ${total}</p>
-              <p style="margin:4px 0 0;font-size:17px;font-weight:700;color:#111827">${esc(t.ticketType.name)}</p>
-              <p style="margin:12px 0 0;font-size:12px;color:#6B7280">Identifiant unique</p>
-              <p style="margin:2px 0 0;font-family:Menlo,Consolas,monospace;font-size:16px;font-weight:700;letter-spacing:1px;color:#DC3330">${esc(t.code)}</p>
-            </td>
-            <td style="padding:16px" width="130" align="right" valign="middle">
-              <img src="cid:qr${i}@tikafrik" width="110" height="110" alt="QR code du ticket ${esc(t.code)}" style="display:block;border:0">
-            </td>
-          </tr>
-        </table>
-      </td></tr>`,
-    )
+    .map((t, i) => {
+      const code = esc(t.code);
+      const pal = passPalette(t.ticketType.name, t.ticketType.color);
+      return `
+    <tr><td class="px" style="padding:0 32px 18px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;border:1px solid #E5E7EB;border-radius:16px;overflow:hidden">
+        <tr>
+          <td class="tk-cell" width="68%" valign="top" bgcolor="${pal.bg}" style="background:${pal.bg};padding:0">${artCell(t)}</td>
+          <td class="tk-cell tk-stub" width="32%" valign="middle" align="center" bgcolor="#FFFFFF" style="background:#FFFFFF;border-left:2px dashed #CBD5E1;padding:16px 10px;font-family:Arial,Helvetica,sans-serif">
+            ${plural ? `<div style="font-size:11px;color:#9CA3AF;margin-bottom:6px">Billet ${i + 1} sur ${total}</div>` : ""}
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#374151">TICKET N°</div>
+            <div style="margin:3px 0 10px;font-family:Menlo,Consolas,'Courier New',monospace;font-size:15px;font-weight:700;color:${RED}">${code}</div>
+            <img class="tk-qr" src="cid:qr${i}@tikafrik" width="140" height="140" alt="QR code du ticket ${code}" style="display:block;margin:0 auto;border:0">
+            <div style="margin:12px auto 8px;background:${pal.bg};color:${pal.fg};border-radius:8px;padding:7px 10px;font-size:13px;font-weight:700;text-transform:uppercase">${esc(t.ticketType.name)}</div>
+            <div style="font-size:17px;font-weight:700;color:#111827">${esc(fcfa(priceOf(t)))}</div>
+          </td>
+        </tr>
+      </table>
+    </td></tr>`;
+    })
     .join("");
 
+  const row = (label: string, value: string) =>
+    `<td class="info-col" valign="top" style="padding:8px 0;font-family:Arial,Helvetica,sans-serif"><div style="font-size:12px;color:#6B7280">${label}</div><div style="margin-top:2px;font-size:15px;font-weight:700;color:#111827">${value}</div></td>`;
+
+  const socials = SOCIALS.filter(([, url]) => !!url)
+    .map(([n, url]) => `<a href="${esc(url!)}" style="color:#F1C9CD;text-decoration:none;font-weight:700">${n}</a>`)
+    .join(' <span style="color:#7A3A44">&nbsp;·&nbsp;</span> ');
+
+  const heading = plural ? "Vos tickets sont confirmés !" : "Votre ticket est confirmé !";
   const html = `<!doctype html>
-<html lang="fr"><body style="margin:0;background:#F3F4F6;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F3F4F6"><tr><td align="center" style="padding:24px 12px">
-  <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#fff;border-radius:16px;overflow:hidden">
-    <tr><td style="background:#DC3330;padding:22px 32px">
-      <span style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-.3px">${esc(SITE_NAME)}</span>
-    </td></tr>
-    <tr><td style="padding:28px 32px 8px">
-      <p style="margin:0;font-size:13px;font-weight:600;color:#059669">✓ Paiement confirmé</p>
-      <h1 style="margin:6px 0 0;font-size:22px;line-height:1.25;color:#111827">Vos tickets pour ${esc(event.title)}</h1>
-      <p style="margin:14px 0 0;font-size:15px;line-height:1.6;color:#374151">Bonjour${name ? ` ${esc(name)}` : ""},<br>merci pour votre achat. Voici ${total > 1 ? `vos ${total} tickets` : "votre ticket"} : présentez le QR code à l'entrée, sur votre téléphone ou imprimé.</p>
-    </td></tr>
-    <tr><td style="padding:16px 32px 20px">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F9FAFB;border-radius:12px">
-        <tr><td style="padding:16px;font-size:14px;line-height:1.7;color:#374151">
-          <strong style="color:#111827">${esc(event.title)}</strong><br>
-          ${esc(when)}<br>
-          ${esc(event.venue)}, ${esc(event.city)}<br>
-          <a href="${esc(map)}" style="color:#DC3330;font-weight:600;text-decoration:none">📍 Voir l'itinéraire sur Google Maps</a><br>
-          <span style="color:#6B7280">Commande n° <strong style="color:#111827">${esc(order.ref)}</strong> · Total payé <strong style="color:#111827">${esc(fcfa(order.total))}</strong></span>
-        </td></tr>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only">
+<title>${esc(heading)}</title>
+<style>
+  body{margin:0;padding:0;-webkit-text-size-adjust:100%}
+  img{-ms-interpolation-mode:bicubic}
+  @media only screen and (max-width:520px){
+    .wrap{padding:0!important}
+    .px{padding-left:16px!important;padding-right:16px!important}
+    .tk-cell{display:block!important;width:100%!important;box-sizing:border-box!important}
+    .tk-stub{border-left:0!important;border-top:2px dashed #CBD5E1!important}
+    .tk-qr{width:200px!important;height:200px!important}
+    .hd-l{display:block!important;width:100%!important}
+    .hd-r{display:block!important;width:100%!important;text-align:left!important;padding-top:12px!important}
+    .info-col{display:block!important;width:100%!important}
+    .h1{font-size:22px!important}
+  }
+</style></head>
+<body style="margin:0;background:#F1F2F4">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(heading)} ${esc(event.title)} — ${esc(dateLong)}, ${esc(time)}.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#F1F2F4"><tr><td class="wrap" align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:22px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
+
+  <!-- En-tête -->
+  <tr><td class="px" bgcolor="${BORDEAUX}" style="background:${BORDEAUX};background-image:linear-gradient(135deg,#5C0B19 0%,#3B0711 55%,#1C0308 100%);padding:28px 32px 30px">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+      <td class="hd-l" valign="middle" style="font-size:32px;font-weight:800;color:#FFFFFF;letter-spacing:-0.5px">Tik<span style="color:#FF4A47">Afrik</span></td>
+      <td class="hd-r" valign="middle" align="right" style="color:#FFFFFF">
+        <div style="font-size:15px;font-weight:800;letter-spacing:1.5px">BILLET NUMÉRIQUE</div>
+        <div style="margin-top:3px;font-size:12px;letter-spacing:1px;color:#F1C9CD;text-transform:uppercase">${esc(cut(event.title, 42))}</div>
+      </td>
+    </tr></table>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px"><tr>
+      <td width="76" valign="middle"><div style="width:58px;height:58px;line-height:58px;border-radius:29px;background:#16A34A;color:#FFFFFF;font-size:32px;font-weight:700;text-align:center">&#10003;</div></td>
+      <td valign="middle" style="color:#FFFFFF">
+        <div class="h1" style="font-size:26px;line-height:1.2;font-weight:800">${esc(heading)}</div>
+        <div style="margin-top:6px;font-size:14px;line-height:1.5;color:#F1C9CD">Merci pour votre achat. Voici ${plural ? "vos billets numériques" : "votre billet numérique"} pour ${esc(event.title)}.</div>
+      </td>
+    </tr></table>
+  </td></tr>
+
+  <!-- Message -->
+  <tr><td class="px" style="padding:28px 32px 20px;color:#374151;font-size:15px;line-height:1.65">
+    <div style="font-size:19px;font-weight:800;color:#111827">Bonjour${name ? ` ${esc(name)}` : ""},</div>
+    <div style="margin-top:8px">Merci pour votre achat ! Votre commande a été confirmée avec succès. Retrouvez ci-dessous ${plural ? "vos billets électroniques" : "votre billet électronique"}. Présentez-${plural ? "les" : "le"} directement à l'entrée de l'événement${plural ? " : chaque billet a son propre QR code" : ""}.</div>
+  </td></tr>
+
+  <!-- Billets -->
+  ${ticketBlocks}
+
+  <!-- Informations -->
+  <tr><td class="px" style="padding:6px 32px 8px">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#F7F5FA" style="background:#F7F5FA;border-radius:16px"><tr><td style="padding:18px 22px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr>${row("📅 Date", esc(dateLong))}${row("🕒 Heure", esc(time))}</tr>
+        <tr><td colspan="2" style="padding:8px 0;font-family:Arial,Helvetica,sans-serif"><div style="font-size:12px;color:#6B7280">📍 Lieu</div><div style="margin-top:2px;font-size:15px;font-weight:700;color:#111827">${esc(event.venue)}, ${esc(event.city)}</div><a href="${esc(map)}" style="font-size:13px;font-weight:700;color:${RED};text-decoration:none">Voir l'itinéraire sur Google Maps →</a></td></tr>
+        <tr>${row("🧾 Commande n°", esc(order.ref))}${row("💳 Montant payé", esc(fcfa(order.total)))}</tr>
+        <tr><td colspan="2" style="padding:8px 0;font-family:Arial,Helvetica,sans-serif"><div style="font-size:12px;color:#6B7280">🎫 Catégorie${counts.size > 1 ? "s" : ""} du pass</div><div style="margin-top:2px;font-size:15px;font-weight:700;color:#111827">${esc(categories)}</div></td></tr>
       </table>
-    </td></tr>
-    ${ticketBlocks}
-    <tr><td align="center" style="padding:8px 32px 24px">
-      <a href="${link}" style="display:inline-block;background:#DC3330;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 28px;border-radius:999px">Voir mes tickets en ligne</a>
-    </td></tr>
-    <tr><td style="padding:0 32px 28px;font-size:13px;line-height:1.6;color:#6B7280">
-      <strong style="color:#374151">À savoir</strong><br>
-      • Chaque ticket n'est valable qu'une seule fois : ne partagez pas son QR code.<br>
-      • Gardez cet e-mail ou le lien ci-dessus : vous y retrouverez vos tickets à tout moment.<br>
-      • Une question ? Écrivez-nous à <a href="mailto:${esc(CONTACT)}" style="color:#DC3330">${esc(CONTACT)}</a> en indiquant le numéro de commande ${esc(order.ref)}.
-    </td></tr>
-    <tr><td style="background:#F9FAFB;padding:18px 32px;font-size:12px;line-height:1.6;color:#9CA3AF">
-      ${esc(SITE_NAME)} · <a href="${SITE_URL}" style="color:#9CA3AF">${esc(SITE_URL.replace(/^https?:\/\//, ""))}</a> ·
-      <a href="${SITE_URL}/confidentialite" style="color:#9CA3AF">Politique de confidentialité</a><br>
-      Vous recevez cet e-mail car un achat de tickets a été effectué avec cette adresse.
-    </td></tr>
-  </table>
+      <div style="margin:12px 0;border-top:1px solid #E5E1EC"></div>
+      <div style="font-size:15px;font-weight:800;color:${RED}">ⓘ Informations importantes</div>
+      <ul style="margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.7;color:#374151">
+        <li>Présentez votre QR code à l'entrée (sur téléphone ou imprimé).</li>
+        <li>Chaque billet ne peut être utilisé qu'une seule fois.</li>
+        <li>Ne partagez pas votre QR code avec une autre personne.</li>
+        <li>Toute duplication ou modification du billet est interdite.</li>
+      </ul>
+    </td></tr></table>
+  </td></tr>
+
+  <tr><td class="px" align="center" style="padding:22px 32px 28px">
+    <a href="${link}" style="display:inline-block;background:${RED};color:#FFFFFF;text-decoration:none;font-weight:700;font-size:15px;padding:14px 30px;border-radius:999px">Voir ${plural ? "mes billets" : "mon billet"} en ligne</a>
+  </td></tr>
+
+  <!-- Pied de page -->
+  <tr><td class="px" bgcolor="${BORDEAUX}" align="center" style="background:${BORDEAUX};padding:28px 32px;color:#FFFFFF">
+    <div style="font-size:19px;font-weight:800">Merci d'avoir choisi TikAfrik !</div>
+    <div style="margin-top:4px;font-size:14px;color:#F1C9CD">Profitez pleinement de ${esc(cut(event.title, 60))} !</div>
+    <div style="margin:16px 0 4px;font-size:28px;font-weight:800;letter-spacing:-0.5px">Tik<span style="color:#FF4A47">Afrik</span></div>
+    <div style="font-size:13px;color:#F1C9CD"><a href="${SITE_URL}" style="color:#F1C9CD;text-decoration:none;font-weight:700">${esc(SITE_URL.replace(/^https?:\/\//, ""))}</a></div>
+    <div style="margin-top:10px;font-size:13px;line-height:1.7;color:#F1C9CD">Service client : <a href="mailto:${esc(CONTACT)}" style="color:#FFFFFF;font-weight:700;text-decoration:none">${esc(CONTACT)}</a>${PHONE ? ` · <a href="tel:${esc(PHONE.replace(/\s/g, ""))}" style="color:#FFFFFF;font-weight:700;text-decoration:none">${esc(PHONE)}</a>` : ""}<br>Indiquez votre numéro de commande ${esc(order.ref)}.</div>
+    ${socials ? `<div style="margin-top:12px;font-size:13px">${socials}</div>` : ""}
+    <div style="margin-top:16px;font-size:11px;line-height:1.6;color:#B07780">Vous recevez cet e-mail car un achat de tickets a été effectué avec cette adresse.<br><a href="${SITE_URL}/confidentialite" style="color:#B07780">Politique de confidentialité</a></div>
+  </td></tr>
+</table>
 </td></tr></table>
 </body></html>`;
 
   const text = [
-    `${SITE_NAME} — Paiement confirmé`,
+    `${SITE_NAME} — BILLET NUMÉRIQUE`,
+    heading,
     ``,
     `Bonjour${name ? ` ${name}` : ""},`,
-    `merci pour votre achat. Vos tickets pour ${event.title} :`,
+    `Merci pour votre achat ! Votre commande a été confirmée avec succès.`,
     ``,
-    `${when}`,
+    event.title,
+    ...(artists ? [artists] : []),
+    `${dateLong} · ${time}`,
     `${event.venue}, ${event.city}`,
     `Itinéraire : ${map}`,
-    `Commande n° ${order.ref} — Total payé : ${fcfa(order.total)}`,
     ``,
-    ...tickets.map((t, i) => `Ticket ${i + 1}/${total} — ${t.ticketType.name}\n  Identifiant unique : ${t.code}`),
+    `Commande n° ${order.ref} — Montant payé : ${fcfa(order.total)}`,
+    `Catégorie(s) : ${categories}`,
     ``,
-    `Voir vos tickets (avec QR codes) : ${link}`,
+    ...tickets.map((t, i) => `Billet ${i + 1}/${total} — ${t.ticketType.name} — ${fcfa(priceOf(t))}\n  TICKET N° ${t.code}`),
     ``,
-    `Chaque ticket n'est valable qu'une seule fois : ne partagez pas son QR code.`,
-    `Une question ? Écrivez-nous à ${CONTACT} avec le numéro de commande ${order.ref}.`,
+    `Voir ${plural ? "vos billets" : "votre billet"} (avec QR code) : ${link}`,
+    ``,
+    `Informations importantes :`,
+    `- Présentez votre QR code à l'entrée (sur téléphone ou imprimé).`,
+    `- Chaque billet ne peut être utilisé qu'une seule fois.`,
+    `- Ne partagez pas votre QR code avec une autre personne.`,
+    ``,
+    `Merci d'avoir choisi TikAfrik ! — ${SITE_URL}`,
+    `Service client : ${CONTACT}${PHONE ? ` · ${PHONE}` : ""}`,
   ].join("\n");
 
   await sendMail({
     to: order.customerEmail,
-    subject: `Vos tickets ${event.title} — commande ${order.ref}`,
+    subject: `Votre ticket est confirmé : ${event.title} — commande ${order.ref}`,
     html,
     text,
     attachments,

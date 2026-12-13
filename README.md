@@ -64,7 +64,13 @@ Comment le paiement est géré :
 
 ## E-mails des tickets (Hostinger)
 
-Après chaque paiement confirmé, le client reçoit un e-mail professionnel : événement, date, lieu, numéro de commande, puis pour chaque ticket son numéro (« Ticket 1 sur 3 »), son **identifiant unique** (`TKT-XXXXXXXXXX`) et son QR code.
+Après chaque paiement confirmé, le client reçoit un e-mail de billetterie : confirmation, puis **un vrai billet numérique par ticket** (partie gauche : affiche, titre, artistes, date, lieu, cartouche de prix ; partie détachable : numéro unique `TKT-XXXXXXXXXX`, QR code, catégorie, prix), le récapitulatif de la commande et les consignes.
+
+- **Une couleur par catégorie**, comme sur les billets imprimés : Standard vert, Prestige terracotta, VIP marron, VVIP or. La couleur se déduit du nom ; elle se force dans la fiche du ticket (champ « Couleur du pass »). La même couleur apparaît en liseré sur la carte du pass dans la page de l'événement.
+- Le champ « Artiste(s) à l'affiche » de l'événement s'affiche sur le billet.
+- Sans affiche (ou si elle est en WebP, format non lu par le générateur d'image), le billet est généré avec un fond de couleur. Si la génération d'image échoue, le billet passe en version texte : l'e-mail part toujours.
+- Pied de page : variables facultatives `CONTACT_PHONE` et `SOCIAL_*` (voir `.env.example`).
+- Le QR code encode le code du ticket, comme sur la page de commande : il est lu par le contrôle d'entrée existant.
 
 1. Dans Hostinger (hPanel → E-mails), créez une boîte du domaine, par exemple `billets@tikafrik.store`.
 2. Dans Vercel, ajoutez `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS` et `MAIL_FROM` (voir `.env.example`), puis redéployez.

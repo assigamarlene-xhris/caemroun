@@ -49,6 +49,7 @@ model Event {
   seoTitle      String?
   seoDescription String?
   mapUrl        String?
+  artists       String?
   organizerId   String?
   organizer     Organizer?   @relation(fields: [organizerId], references: [id], onDelete: Restrict)
   submittedAt   DateTime?
@@ -83,6 +84,7 @@ model TicketType {
   salesEnd        DateTime?
   createdAt       DateTime    @default(now())
   tag             String?
+  color           String?
   autoTags        Boolean     @default(true)
   badges          Badge[]
   items           OrderItem[]

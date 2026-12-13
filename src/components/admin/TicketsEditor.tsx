@@ -4,6 +4,7 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { fcfa, toLocalInput } from "@/lib/format";
 import { availability, remaining } from "@/lib/orders";
 import { TAGS } from "@/lib/tags";
+import { PASS_COLORS } from "@/lib/ticket-colors";
 
 const STATE_LABEL = {
   sold_out: "Sold out",
@@ -110,6 +111,15 @@ function TicketFields({ eventId, t, badges, saveAction }: { eventId: string; t?:
         <textarea name="details" rows={2} defaultValue={t?.details} className="input" placeholder="Ce que comprend ce ticket : placement, boisson offerte…" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor={`color-${t?.id ?? "new"}`}>Couleur du pass (billet envoyé par e-mail)</label>
+          <select id={`color-${t?.id ?? "new"}`} name="color" defaultValue={t?.color ?? ""} className="input">
+            <option value="">Automatique (selon le nom)</option>
+            {Object.entries(PASS_COLORS).map(([k, v]) => (
+              <option key={k} value={k}>{v.label}</option>
+            ))}
+          </select>
+        </div>
         <div>
           <label className="label" htmlFor={`tag-${t?.id ?? "new"}`}>Étiquette du pass</label>
           <select id={`tag-${t?.id ?? "new"}`} name="tag" defaultValue={t?.tag ?? ""} className="input">
