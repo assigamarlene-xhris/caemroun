@@ -46,6 +46,7 @@ const ADMIN_GROUPS: Group[] = [
       { href: "/admin/settings/payments", label: "Paiements", icon: IconCard },
       { href: "/admin/settings/organizers", label: "Organisateurs et commission", icon: IconUsers },
       { href: "/admin/settings/email", label: "E-mails", icon: IconMail },
+      { href: "/admin/email-preview", label: "Aperçu des e-mails", icon: IconReceipt },
       { href: "/admin/settings/seo", label: "Référencement (SEO)", icon: IconSearch },
     ],
   },

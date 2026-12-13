@@ -22,28 +22,29 @@ const RED = "#DC3330";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 
-/**
- * Envoie au client l'e-mail de confirmation avec ses billets numériques (un billet par ticket :
- * affiche, numéro unique, QR code, catégorie, prix). Données lues dans la commande réelle.
- * Ne fait rien si la commande n'est pas payée, sans e-mail, ou déjà envoyée (sauf `force`).
- * Ne lève jamais d'erreur pour l'appelant sauf si `force` : un souci d'e-mail ne doit pas bloquer une vente.
- */
-export async function sendOrderTicketsEmail(orderId: string, opts: { force?: boolean } = {}) {
-  const order = await db.order.findUnique({
-    where: { id: orderId },
-    include: { event: true, items: true, tickets: { include: { ticketType: true }, orderBy: { createdAt: "asc" } } },
-  });
-  if (!order || order.status !== "PAID" || !order.customerEmail || order.tickets.length === 0) {
-    if (opts.force) throw new Error("Commande non payée, sans e-mail ou sans ticket.");
-    return { sent: false as const };
-  }
-  if (order.emailSentAt && !opts.force) return { sent: false as const };
-  if (!mailConfigured()) {
-    if (opts.force) throw new Error("L'envoi d'e-mails n'est pas configuré (variables SMTP_*).");
-    return { sent: false as const };
-  }
+export type MailTicket = { code: string; ticketTypeId: string; ticketType: { name: string; price: number; color: string | null } };
+export type MailOrder = {
+  ref: string;
+  token: string;
+  total: number;
+  customerName: string | null;
+  items: { ticketTypeId: string; unitPrice: number }[];
+};
+export type MailEvent = {
+  title: string;
+  artists: string | null;
+  startsAt: Date;
+  venue: string;
+  city: string;
+  mapUrl: string | null;
+  posterUrl: string | null;
+};
 
-  const { event, tickets } = order;
+/**
+ * Construit l'e-mail (HTML, texte, pièces jointes) sans rien envoyer : sert à l'envoi réel ET à l'aperçu de l'admin.
+ * `sample` marque un aperçu (objet « [APERÇU] »).
+ */
+export async function buildTicketEmail(order: MailOrder, event: MailEvent, tickets: MailTicket[], sample = false) {
   const total = tickets.length;
   const link = `${SITE_URL}/orders/${order.token}`;
   const map = mapsLink(event.venue, event.city, event.mapUrl);
@@ -272,13 +273,90 @@ export async function sendOrderTicketsEmail(orderId: string, opts: { force?: boo
     `Service client : ${CONTACT}${PHONE ? ` · ${PHONE}` : ""}`,
   ].join("\n");
 
-  await sendMail({
-    to: order.customerEmail,
-    subject: `Votre ticket est confirmé : ${event.title} — commande ${order.ref}`,
-    html,
-    text,
-    attachments,
+  const subject = `${sample ? "[APERÇU] " : ""}Votre ticket est confirmé : ${event.title} — commande ${order.ref}`;
+  return { subject, html, text, attachments };
+}
+
+/**
+ * Envoie au client l'e-mail de confirmation avec ses billets numériques (un billet par ticket :
+ * affiche, numéro unique, QR code, catégorie, prix). Données lues dans la commande réelle.
+ * Ne fait rien si la commande n'est pas payée, sans e-mail, ou déjà envoyée (sauf `force`).
+ * Ne lève jamais d'erreur pour l'appelant sauf si `force` : un souci d'e-mail ne doit pas bloquer une vente.
+ */
+export async function sendOrderTicketsEmail(orderId: string, opts: { force?: boolean } = {}) {
+  const order = await db.order.findUnique({
+    where: { id: orderId },
+    include: { event: true, items: true, tickets: { include: { ticketType: true }, orderBy: { createdAt: "asc" } } },
   });
+  if (!order || order.status !== "PAID" || !order.customerEmail || order.tickets.length === 0) {
+    if (opts.force) throw new Error("Commande non payée, sans e-mail ou sans ticket.");
+    return { sent: false as const };
+  }
+  if (order.emailSentAt && !opts.force) return { sent: false as const };
+  if (!mailConfigured()) {
+    if (opts.force) throw new Error("L'envoi d'e-mails n'est pas configuré (variables SMTP_*).");
+    return { sent: false as const };
+  }
+
+  const { subject, html, text, attachments } = await buildTicketEmail(order, order.event, order.tickets);
+  await sendMail({ to: order.customerEmail, subject, html, text, attachments });
   await db.order.update({ where: { id: orderId }, data: { emailSentAt: new Date() } });
   return { sent: true as const };
+}
+
+/** Remplace les images jointes (cid:) par des images intégrées pour afficher l'e-mail dans un navigateur. */
+export function inlineCids(html: string, attachments: { cid: string; content: Buffer }[]) {
+  let out = html;
+  for (const a of attachments) out = out.split(`cid:${a.cid}`).join(`data:image/png;base64,${a.content.toString("base64")}`);
+  return out;
+}
+
+const PLACEHOLDER_CODE = (i: number) => `TKT-APERCU${String(i + 1).padStart(4, "0")}`;
+
+/**
+ * Aperçu de l'e-mail pour une commande réelle (même en attente : les tickets n'existent pas encore, on en simule
+ * un par article avec un code « APERCU ») ou pour un événement quelconque avec des billets d'exemple.
+ */
+export async function previewTicketEmail(src: { orderId?: string; eventId?: string }) {
+  if (src.orderId) {
+    const order = await db.order.findUnique({
+      where: { id: src.orderId },
+      include: { event: true, items: true, tickets: { include: { ticketType: true }, orderBy: { createdAt: "asc" } } },
+    });
+    if (!order) return null;
+    let tickets: MailTicket[] = order.tickets;
+    let simulated = false;
+    if (tickets.length === 0) {
+      // commande pas encore payée : un billet d'exemple par article commandé
+      simulated = true;
+      const types = await db.ticketType.findMany({ where: { id: { in: order.items.map((i) => i.ticketTypeId) } } });
+      tickets = order.items.flatMap((it) =>
+        Array.from({ length: it.quantity }, () => ({
+          code: "",
+          ticketTypeId: it.ticketTypeId,
+          ticketType: { name: it.name, price: it.unitPrice, color: types.find((t) => t.id === it.ticketTypeId)?.color ?? null },
+        })),
+      ).map((t, i) => ({ ...t, code: PLACEHOLDER_CODE(i) }));
+    }
+    const built = await buildTicketEmail(order, order.event, tickets, true);
+    return { ...built, simulated, title: order.event.title, to: order.customerEmail };
+  }
+  if (src.eventId) {
+    const event = await db.event.findUnique({ where: { id: src.eventId }, include: { ticketTypes: { where: { active: true }, orderBy: [{ position: "asc" }, { price: "asc" }] } } });
+    if (!event) return null;
+    const types = event.ticketTypes.length
+      ? event.ticketTypes.slice(0, 4)
+      : [{ id: "demo", name: "Standard", price: 5000, color: null }];
+    const tickets: MailTicket[] = types.map((t, i) => ({ code: PLACEHOLDER_CODE(i), ticketTypeId: t.id, ticketType: { name: t.name, price: t.price, color: t.color } }));
+    const order: MailOrder = {
+      ref: "TKA-APERCU",
+      token: "apercu",
+      total: types.reduce((s, t) => s + t.price, 0),
+      customerName: "Prénom Nom",
+      items: types.map((t) => ({ ticketTypeId: t.id, unitPrice: t.price })),
+    };
+    const built = await buildTicketEmail(order, event, tickets, true);
+    return { ...built, simulated: true, title: event.title, to: null as string | null };
+  }
+  return null;
 }

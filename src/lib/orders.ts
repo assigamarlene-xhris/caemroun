@@ -174,7 +174,7 @@ export async function cancelPendingOrder(orderId: string) {
 
 /* ───────────── Confirmation d'un paiement ───────────── */
 
-export async function markOrderPaid(orderId: string, opts: { note?: string } = {}) {
+export async function markOrderPaid(orderId: string, opts: { note?: string; noEmail?: boolean } = {}) {
   // Commission de TikAfrik, figée au moment du paiement (un changement de taux plus tard ne touche pas les ventes passées)
   let commission: { commissionRate: number; commissionAmount: number } | null = null;
   const meta = await db.order.findUnique({
@@ -225,7 +225,7 @@ export async function markOrderPaid(orderId: string, opts: { note?: string } = {
       }
       return { already: false };
     });
-    if (!result.already) {
+    if (!result.already && !opts.noEmail) {
       // Un échec d'e-mail ne doit jamais annuler une vente : on le journalise, l'admin peut renvoyer le message
       await sendOrderTicketsEmail(orderId).catch((e) => console.error("[mail] envoi des tickets impossible", orderId, e));
     }

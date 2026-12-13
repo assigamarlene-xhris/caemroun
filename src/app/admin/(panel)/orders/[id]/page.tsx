@@ -37,7 +37,12 @@ export default async function OrderDetail({
       <PageHeader
         title={`Commande ${o.ref}`}
         back={<Link href="/admin/orders" className="font-medium text-slate-500 hover:text-brand">← Commandes</Link>}
-        actions={<Pill tone={st.tone}>{st.label}</Pill>}
+        actions={
+          <>
+            <Pill tone={st.tone}>{st.label}</Pill>
+            <Link href={`/admin/email-preview?order=${o.id}`} className="btn btn-ghost">Voir l'e-mail de cette commande</Link>
+          </>
+        }
       />
 
       <Flash ok={searchParams.ok} err={searchParams.err} />
@@ -109,27 +114,44 @@ export default async function OrderDetail({
           </table>
         )}
         {canAct && (
-          <div className="mt-4 flex flex-wrap gap-3 border-t border-gray-100 pt-4">
-            {o.payments.length > 0 && (
-              <form action={recheckPaymentAction}>
+          <div className="mt-4 space-y-4 border-t border-gray-100 pt-4">
+            <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-4">
+              <h3 className="text-[14px] font-semibold text-amber-950">Confirmer le paiement manuellement</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-amber-900/80">
+                À utiliser si le client a payé mais que la commande reste en attente (paiement reçu hors du site, retard du prestataire…). Vérifiez d'abord que l'argent est bien arrivé : les tickets sont générés et le client reçoit son e-mail.
+              </p>
+              <form action={markPaidAction} className="mt-3 space-y-3">
                 <input type="hidden" name="id" value={o.id} />
-                <button className="btn btn-ghost">Revérifier le paiement</button>
-              </form>
-            )}
-            <form action={markPaidAction}>
-              <input type="hidden" name="id" value={o.id} />
-              <ConfirmButton message="Confirmer que le paiement a bien été reçu ? Les tickets seront générés." className="btn btn-primary">
-                Marquer comme payée
-              </ConfirmButton>
-            </form>
-            {o.status === "PENDING" && (
-              <form action={cancelOrderAction}>
-                <input type="hidden" name="id" value={o.id} />
-                <ConfirmButton message="Annuler cette commande et remettre les places en vente ?" className="btn btn-danger">
-                  Annuler la commande
+                <input type="hidden" name="emailChoice" value="1" />
+                <div>
+                  <label className="label" htmlFor="reference">Référence de la transaction (reçu Mobile Money, SMS…), facultatif</label>
+                  <input id="reference" name="reference" maxLength={100} className="input" />
+                </div>
+                <label className="flex items-center gap-2 text-[13px] font-medium">
+                  <input type="checkbox" name="sendEmail" defaultChecked className="h-4 w-4 accent-[#DC3330]" />
+                  Envoyer l'e-mail avec les tickets au client{o.customerEmail ? ` (${o.customerEmail})` : " : aucune adresse e-mail sur cette commande"}
+                </label>
+                <ConfirmButton message="Confirmer que le paiement a bien été reçu ? Les tickets seront générés." className="btn btn-primary">
+                  Confirmer le paiement et générer les tickets
                 </ConfirmButton>
               </form>
-            )}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {o.payments.length > 0 && (
+                <form action={recheckPaymentAction}>
+                  <input type="hidden" name="id" value={o.id} />
+                  <button className="btn btn-ghost">Revérifier le paiement chez le prestataire</button>
+                </form>
+              )}
+              {o.status === "PENDING" && (
+                <form action={cancelOrderAction}>
+                  <input type="hidden" name="id" value={o.id} />
+                  <ConfirmButton message="Annuler cette commande et remettre les places en vente ?" className="btn btn-danger">
+                    Annuler la commande
+                  </ConfirmButton>
+                </form>
+              )}
+            </div>
           </div>
         )}
       </section>

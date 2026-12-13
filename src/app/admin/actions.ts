@@ -15,7 +15,7 @@ import { isTagKey } from "@/lib/tags";
 import { fapshiConfigured, saveSettings } from "@/lib/settings";
 import { mailConfigured, sendMail } from "@/lib/mail";
 import { SITE_NAME } from "@/lib/env";
-import { sendOrderTicketsEmail } from "@/lib/ticket-email";
+import { previewTicketEmail, sendOrderTicketsEmail } from "@/lib/ticket-email";
 import { organizerBalance } from "@/lib/commission";
 import { notify } from "@/lib/notify";
 import { SEO_DESC_MAX } from "@/lib/seo";
@@ -205,9 +205,21 @@ export async function recheckPaymentAction(formData: FormData) {
 export async function markPaidAction(formData: FormData) {
   const session = await requireAdmin();
   const id = str(formData, "id");
-  const r = await markOrderPaid(id, { note: `Marquée payée manuellement par ${session.email} le ${formatDateTime(new Date())}.` });
-  if (r.refundRequired) go(`/admin/orders/${id}`, "err", "Plus assez de places : la commande est passée en « À rembourser ».");
-  go(`/admin/orders/${id}`, "ok", "Commande marquée comme payée, tickets générés.");
+  const here = `/admin/orders/${id}`;
+  const reference = str(formData, "reference").slice(0, 100);
+  // le formulaire de confirmation manuelle propose la case ; sans elle (ancien bouton), on envoie l'e-mail
+  const sendEmail = formData.has("emailChoice") ? checked(formData, "sendEmail") : true;
+
+  const r = await markOrderPaid(id, {
+    note: `Confirmée manuellement par ${session.email} le ${formatDateTime(new Date())}${reference ? ` (référence : ${reference})` : ""}.`,
+    noEmail: !sendEmail,
+  });
+  if (r.refundRequired) go(here, "err", "Plus assez de places : la commande est passée en « À rembourser ».");
+
+  const o = await db.order.findUnique({ where: { id }, select: { emailSentAt: true, customerEmail: true } });
+  if (!sendEmail) go(here, "ok", "Commande confirmée, tickets générés. L'e-mail n'a pas été envoyé (vous pouvez l'envoyer plus bas).");
+  if (o?.emailSentAt) go(here, "ok", `Commande confirmée, tickets générés et e-mail envoyé à ${o.customerEmail}.`);
+  go(here, "ok", "Commande confirmée, tickets générés. L'e-mail n'a pas pu partir (adresse absente ou envoi non configuré) : voir « E-mails » ou renvoyez-le plus bas.");
 }
 
 export async function cancelOrderAction(formData: FormData) {
@@ -450,4 +462,24 @@ export async function rejectEventAction(formData: FormData) {
     });
   }
   go(`/admin/events/${id}`, "ok", "Événement refusé : l'organisateur a été prévenu.");
+}
+
+/** Envoie l'aperçu d'un e-mail (commande ou événement) à l'adresse saisie, pour le voir dans une vraie boîte mail. */
+export async function sendPreviewEmailAction(formData: FormData) {
+  await requireAdmin();
+  const orderId = str(formData, "order");
+  const eventId = str(formData, "event");
+  const to = str(formData, "to");
+  const back = `/admin/email-preview?${orderId ? `order=${encodeURIComponent(orderId)}` : `event=${encodeURIComponent(eventId)}`}`;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) go(back, "err", "Adresse e-mail invalide.");
+  if (!mailConfigured()) go(back, "err", "L'envoi d'e-mails n'est pas configuré (variables SMTP_*).");
+  const p = await previewTicketEmail({ orderId: orderId || undefined, eventId: eventId || undefined });
+  if (!p) go("/admin/email-preview", "err", "Événement ou commande introuvable.");
+  try {
+    await sendMail({ to, subject: p.subject, html: p.html, text: p.text, attachments: p.attachments });
+  } catch (e) {
+    console.error("[mail] aperçu non envoyé", e);
+    go(back, "err", `Échec de l'envoi : ${e instanceof Error ? e.message : "erreur inconnue"}`);
+  }
+  go(back, "ok", `Aperçu envoyé à ${to} (les codes des billets sont des exemples).`);
 }

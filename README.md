@@ -88,6 +88,11 @@ Pour que les messages n'arrivent pas en spam, vérifiez dans Hostinger que les e
 - **Reversements** : tout l'argent arrive sur votre compte de paiement ; chaque organisateur a un solde (ventes − commission − reversements). Après avoir envoyé l'argent, enregistrez le reversement sur sa fiche : il est prévenu par e-mail.
 - Variable facultative `ADMIN_NOTIFY_EMAIL` : adresse qui reçoit les alertes (nouvelle inscription, événement à valider). Par défaut `CONTACT_EMAIL`.
 
+## Confirmer une commande à la main et voir l'e-mail
+
+- **Commande en attente** (ou expirée) : dans Admin → Commandes → la commande, le bloc « Confirmer le paiement manuellement » permet de valider le paiement après vérification (référence de la transaction facultative, case pour envoyer ou non l'e-mail). Les tickets sont générés et le client reçoit son e-mail. L'action est notée dans la commande (qui, quand, référence).
+- **Aperçu des e-mails** (Admin → Paramètres → Aperçu des e-mails, ou le bouton « Voir l'e-mail de cette commande ») : affiche l'e-mail exactement comme le recevra le client, sur ordinateur ou téléphone, pour n'importe quel événement (billets d'exemple) ou n'importe quelle commande, même en attente (billets simulés, codes « APERCU »). Rien n'est envoyé au client ; un champ permet de s'envoyer l'aperçu à soi-même.
+
 ## Localisation Google Maps
 
 Sur la page d'un événement, le bouton « Voir sur Google Maps » ouvre le lieu (et l'itinéraire) dans Google Maps ou l'app Maps du téléphone. Le même lien est dans l'e-mail des tickets. Par défaut le site cherche « lieu + ville » ; pour un emplacement exact, collez dans la fiche de l'événement le lien « Partager » de Google Maps (seuls les liens Google Maps sont acceptés).
