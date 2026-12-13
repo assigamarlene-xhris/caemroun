@@ -3,6 +3,7 @@ import { db } from "./db";
 import { SITE_NAME, SITE_URL } from "./env";
 import { fcfa, formatEventDate } from "./format";
 import { mailConfigured, sendMail } from "./mail";
+import { mapsLink } from "./maps";
 
 const CONTACT = process.env.CONTACT_EMAIL || "contact@tikafrik.store";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -32,6 +33,7 @@ export async function sendOrderTicketsEmail(orderId: string, opts: { force?: boo
   const name = order.customerName?.trim() || "";
   const when = formatEventDate(event.startsAt);
   const total = tickets.length;
+  const map = mapsLink(event.venue, event.city, event.mapUrl);
 
   const attachments = await Promise.all(
     tickets.map(async (t, i) => ({
@@ -81,6 +83,7 @@ export async function sendOrderTicketsEmail(orderId: string, opts: { force?: boo
           <strong style="color:#111827">${esc(event.title)}</strong><br>
           ${esc(when)}<br>
           ${esc(event.venue)}, ${esc(event.city)}<br>
+          <a href="${esc(map)}" style="color:#DC3330;font-weight:600;text-decoration:none">📍 Voir l'itinéraire sur Google Maps</a><br>
           <span style="color:#6B7280">Commande n° <strong style="color:#111827">${esc(order.ref)}</strong> · Total payé <strong style="color:#111827">${esc(fcfa(order.total))}</strong></span>
         </td></tr>
       </table>
@@ -112,6 +115,7 @@ export async function sendOrderTicketsEmail(orderId: string, opts: { force?: boo
     ``,
     `${when}`,
     `${event.venue}, ${event.city}`,
+    `Itinéraire : ${map}`,
     `Commande n° ${order.ref} — Total payé : ${fcfa(order.total)}`,
     ``,
     ...tickets.map((t, i) => `Ticket ${i + 1}/${total} — ${t.ticketType.name}\n  Identifiant unique : ${t.code}`),

@@ -1,4 +1,5 @@
 import { SITE_NAME, SITE_URL } from "./env";
+import { mapsLink } from "./maps";
 
 /** URL absolue à partir d'un chemin ou d'une URL déjà complète */
 export const absoluteUrl = (path: string) => (/^https?:\/\//i.test(path) ? path : `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`);
@@ -43,6 +44,7 @@ export function eventJsonLd(e: {
   startsAt: Date;
   venue: string;
   city: string;
+  mapUrl?: string | null;
   organizerName: string;
   posterUrl: string | null;
   tickets: { name: string; price: number; available: boolean; salesStart: Date | null; salesEnd: Date | null }[];
@@ -59,6 +61,7 @@ export function eventJsonLd(e: {
     location: {
       "@type": "Place",
       name: e.venue,
+      hasMap: mapsLink(e.venue, e.city, e.mapUrl),
       address: { "@type": "PostalAddress", addressLocality: e.city },
     },
     image: e.posterUrl ? [absoluteUrl(e.posterUrl)] : undefined,

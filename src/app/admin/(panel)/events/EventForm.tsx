@@ -47,6 +47,13 @@ export function EventForm({ event, badges = [], action = saveEventAction, organi
               <input id="city" name="city" required defaultValue={event?.city} className="input" placeholder="Yaoundé, Cameroun" />
             </div>
             <div className="sm:col-span-2">
+              <label className="label" htmlFor="mapUrl">Lien Google Maps (optionnel)</label>
+              <input id="mapUrl" name="mapUrl" type="url" defaultValue={event?.mapUrl ?? ""} className="input" placeholder="https://maps.app.goo.gl/…" />
+              <p className="hint">
+                Dans Google Maps : ouvrez le lieu → « Partager » → « Copier le lien ». Sans lien, le site cherche automatiquement « lieu + ville » sur Google Maps.
+              </p>
+            </div>
+            <div className="sm:col-span-2">
               <label className="label" htmlFor="organizerName">Organisateur</label>
               <input
                 id="organizerName"

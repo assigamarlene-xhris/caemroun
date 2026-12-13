@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { toPublicBadges } from "@/lib/badges";
+import { mapsLink } from "@/lib/maps";
 import { formatEventDate } from "@/lib/format";
 import { availability, isBuyable, releaseExpiredOrders, remaining } from "@/lib/orders";
 import { ticketTags } from "@/lib/tags";
@@ -52,6 +53,7 @@ export default async function EventPage({ params }: { params: { slug: string } }
     startsAt: event.startsAt,
     venue: event.venue,
     city: event.city,
+    mapUrl: event.mapUrl,
     organizerName: event.organizerName,
     posterUrl: event.posterUrl,
     tickets: event.ticketTypes.map((t) => ({
@@ -74,6 +76,7 @@ export default async function EventPage({ params }: { params: { slug: string } }
         title: event.title,
         dateLabel: formatEventDate(event.startsAt),
         venue: `${event.venue}, ${event.city}`,
+        mapsUrl: mapsLink(event.venue, event.city, event.mapUrl),
         organizer: event.organizerName,
         poster: event.posterUrl,
         description: event.description,

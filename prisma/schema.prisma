@@ -48,6 +48,7 @@ model Event {
   posterUrl     String?
   seoTitle      String?
   seoDescription String?
+  mapUrl        String?
   organizerId   String?
   organizer     Organizer?   @relation(fields: [organizerId], references: [id], onDelete: Restrict)
   submittedAt   DateTime?

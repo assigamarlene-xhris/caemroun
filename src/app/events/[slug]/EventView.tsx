@@ -45,6 +45,7 @@ type EventData = {
   title: string;
   dateLabel: string;
   venue: string;
+  mapsUrl: string;
   organizer: string;
   poster: string | null;
   description: string;
@@ -248,7 +249,18 @@ export function EventView({ event, tickets, draft }: { event: EventData; tickets
           </p>
           <p className="flex items-start gap-3 text-ink/90">
             <Pin className="mt-0.5 h-6 w-6 shrink-0 text-gray-500" />
-            <span>{event.venue}</span>
+            <span>
+              {event.venue}
+              <a
+                href={event.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1 text-[13px] font-bold text-brand transition hover:border-brand sm:ml-3 sm:mt-0"
+              >
+                <Pin className="h-4 w-4" />
+                Voir sur Google Maps
+              </a>
+            </span>
           </p>
           <div className="flex items-center gap-3">
             <Organizer className="h-6 w-6 shrink-0 text-gray-500" />

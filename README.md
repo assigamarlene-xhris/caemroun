@@ -82,6 +82,10 @@ Pour que les messages n'arrivent pas en spam, vérifiez dans Hostinger que les e
 - **Reversements** : tout l'argent arrive sur votre compte de paiement ; chaque organisateur a un solde (ventes − commission − reversements). Après avoir envoyé l'argent, enregistrez le reversement sur sa fiche : il est prévenu par e-mail.
 - Variable facultative `ADMIN_NOTIFY_EMAIL` : adresse qui reçoit les alertes (nouvelle inscription, événement à valider). Par défaut `CONTACT_EMAIL`.
 
+## Localisation Google Maps
+
+Sur la page d'un événement, le bouton « Voir sur Google Maps » ouvre le lieu (et l'itinéraire) dans Google Maps ou l'app Maps du téléphone. Le même lien est dans l'e-mail des tickets. Par défaut le site cherche « lieu + ville » ; pour un emplacement exact, collez dans la fiche de l'événement le lien « Partager » de Google Maps (seuls les liens Google Maps sont acceptés).
+
 ## Thème, villes, étiquettes
 
 - Bouton lune / soleil (en-tête du site) : bascule entre le thème clair et le thème **bordeaux**, mémorisé sur l'appareil.

@@ -4,6 +4,7 @@ import { checked, go, ids, str } from "./action-utils";
 import { db } from "./db";
 import { adminInbox, notify } from "./notify";
 import { fromLocalInput, slugify } from "./format";
+import { isValidMapUrl } from "./maps";
 import { isTagKey } from "./tags";
 
 /**
@@ -62,6 +63,11 @@ export async function saveEvent(formData: FormData, ctx: OpsCtx) {
     posterUrl = `/api/media/${media.id}`;
   }
 
+  const mapUrl = str(formData, "mapUrl");
+  if (mapUrl && !isValidMapUrl(mapUrl)) {
+    go(here, "err", "Le lien Google Maps n'est pas valide. Utilisez le bouton « Partager » de Google Maps (lien en https://maps.app.goo.gl/… ou https://www.google.com/maps/…).");
+  }
+
   const wantsPublish = checked(formData, "published");
   // Publication : l'admin décide seul ; un organisateur soumet son événement si la validation est exigée
   let published = wantsPublish;
@@ -84,6 +90,7 @@ export async function saveEvent(formData: FormData, ctx: OpsCtx) {
     startsAt: startsAt!,
     venue,
     city,
+    mapUrl: mapUrl || null,
     organizerName,
     description: String(formData.get("description") ?? "").trim(),
     conditions: String(formData.get("conditions") ?? "").trim(),
