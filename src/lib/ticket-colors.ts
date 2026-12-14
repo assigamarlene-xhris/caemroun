@@ -27,8 +27,8 @@ const norm = (s: string) =>
 /** Choix automatique d'après le nom de la catégorie ; une catégorie inconnue reçoit toujours la même couleur. */
 export function autoPassColor(name: string): PassColorKey {
   const n = norm(name);
-  if (/^(vvip|vip2|platinum|platine|royal|gold|or)/.test(n)) return "gold";
-  if (/^vip/.test(n)) return "brown";
+  if (/(vvip|platinum|platine|royal|gold)/.test(n) || n === "or") return "gold";
+  if (/vip/.test(n)) return "brown";
   if (/(prestige|premium|privilege|silver|argent)/.test(n)) return "terracotta";
   if (/(standard|classique|classic|normal|simple|general|economique|early)/.test(n)) return "green";
   const rest: PassColorKey[] = ["bordeaux", "blue", "purple", "green", "terracotta"];

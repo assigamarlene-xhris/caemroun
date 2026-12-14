@@ -68,6 +68,7 @@ Après chaque paiement confirmé, le client reçoit un e-mail de billetterie : c
 
 - **Une couleur par catégorie**, comme sur les billets imprimés : Standard vert, Prestige terracotta, VIP marron, VVIP or. La couleur se déduit du nom ; elle se force dans la fiche du ticket (champ « Couleur du pass »). La même couleur apparaît en liseré sur la carte du pass dans la page de l'événement.
 - Le champ « Artiste(s) à l'affiche » de l'événement s'affiche sur le billet.
+- Format compact : sur ordinateur le billet est horizontal (affiche à gauche, QR code à droite) ; sur téléphone l'affiche passe en haut et le QR code se place à côté du numéro, ce qui divise environ par deux la hauteur de l'e-mail. Date, heure, lieu complet et lien Google Maps sont aussi en texte sous les billets.
 - Sans affiche (ou si elle est en WebP, format non lu par le générateur d'image), le billet est généré avec un fond de couleur. Si la génération d'image échoue, le billet passe en version texte : l'e-mail part toujours.
 - Pied de page : variables facultatives `CONTACT_PHONE` et `SOCIAL_*` (voir `.env.example`).
 - Le QR code encode le code du ticket, comme sur la page de commande : il est lu par le contrôle d'entrée existant.
