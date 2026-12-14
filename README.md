@@ -66,7 +66,7 @@ Comment le paiement est géré :
 
 Après chaque paiement confirmé, le client reçoit un e-mail de billetterie : confirmation, puis **un vrai billet numérique par ticket** (partie gauche : affiche, titre, artistes, date, lieu, cartouche de prix ; partie détachable : numéro unique `TKT-XXXXXXXXXX`, QR code, catégorie, prix), le récapitulatif de la commande et les consignes.
 
-- **Une couleur par catégorie**, comme sur les billets imprimés : Standard vert, Prestige terracotta, VIP marron, VVIP or. La couleur se déduit du nom ; elle se force dans la fiche du ticket (champ « Couleur du pass »). La même couleur apparaît en liseré sur la carte du pass dans la page de l'événement.
+- **Une couleur par catégorie**, comme sur les billets imprimés : Standard vert, Prestige terracotta, VIP marron, VVIP or. La couleur se déduit du nom ; elle se force dans la fiche du ticket (champ « Couleur du pass »).
 - Le champ « Artiste(s) à l'affiche » de l'événement s'affiche sur le billet.
 - Format compact : sur ordinateur le billet est horizontal (affiche à gauche, QR code à droite) ; sur téléphone l'affiche passe en haut et le QR code se place à côté du numéro, ce qui divise environ par deux la hauteur de l'e-mail. Date, heure, lieu complet et lien Google Maps sont aussi en texte sous les billets.
 - Sans affiche (ou si elle est en WebP, format non lu par le générateur d'image), le billet est généré avec un fond de couleur. Si la génération d'image échoue, le billet passe en version texte : l'e-mail part toujours.
