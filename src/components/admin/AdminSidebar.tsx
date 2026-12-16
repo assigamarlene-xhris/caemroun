@@ -34,6 +34,7 @@ const ADMIN_GROUPS: Group[] = [
     items: [
       { href: "/admin/events", label: "Événements", icon: IconCalendar },
       { href: "/admin/orders", label: "Commandes", icon: IconReceipt, count: "orders" },
+      { href: "/admin/send-tickets", label: "Envoyer un billet", icon: IconMail },
       { href: "/admin/organizers", label: "Organisateurs", icon: IconUsers, count: "organizers" },
       { href: "/admin/coupons", label: "Coupons", icon: IconPercent },
       { href: "/admin/badges", label: "Badges", icon: IconBadge },
