@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TicketsEditor } from "@/components/admin/TicketsEditor";
 import { PageHeader, Pill, Section } from "@/components/admin/ui";
-import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
 import { releaseExpiredOrders } from "@/lib/orders";
@@ -27,6 +26,13 @@ export default async function EditEventPage({
     db.badge.findMany({ orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
   ]);
   if (!event) notFound();
+
+  // ce qui disparaîtrait avec l'événement
+  const [orderCount, paidAgg, ticketCount] = await Promise.all([
+    db.order.count({ where: { eventId: event.id } }),
+    db.order.aggregate({ where: { eventId: event.id, status: "PAID" }, _sum: { total: true }, _count: true }),
+    db.ticket.count({ where: { order: { eventId: event.id } } }),
+  ]);
 
   return (
     <div className="max-w-4xl space-y-8">
@@ -84,12 +90,20 @@ export default async function EditEventPage({
 
       <Section title="Zone sensible">
         <div className="card border-red-200">
-          <p className="text-[13px] text-slate-500">La suppression est impossible si l'événement a déjà des commandes (dépubliez-le plutôt).</p>
-          <form action={deleteEventAction} className="mt-3">
+          <h3 className="text-[14px] font-semibold text-red-800">Supprimer l'événement et toutes ses statistiques</h3>
+          <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+            Seront supprimés <strong>définitivement</strong> : l'événement, ses {event.ticketTypes.length} type{event.ticketTypes.length > 1 ? "s" : ""} de tickets,
+            {" "}<strong>{orderCount}</strong> commande{orderCount > 1 ? "s" : ""} ({paidAgg._count} payée{paidAgg._count > 1 ? "s" : ""}, {(paidAgg._sum.total ?? 0).toLocaleString("fr-FR")} F CFA de chiffre d'affaires),
+            {" "}<strong>{ticketCount}</strong> ticket{ticketCount > 1 ? "s" : ""} émis (leurs QR codes ne seront plus valables), tous les paiements enregistrés et les codes promo propres à cet événement.
+            {event.organizer ? ` Les ventes disparaissent aussi du solde de l'organisateur « ${event.organizer.orgName} » : vérifiez ses reversements avant.` : ""} Aucun remboursement n'est effectué. Impossible à annuler.
+          </p>
+          <form action={deleteEventAction} className="mt-3 space-y-3">
             <input type="hidden" name="id" value={event.id} />
-            <ConfirmButton message="Supprimer définitivement cet événement et ses tickets ?" className="btn btn-danger">
-              Supprimer l'événement
-            </ConfirmButton>
+            <div>
+              <label className="label" htmlFor="confirm-del">Pour confirmer, saisissez le mot <span className="font-mono font-bold text-slate-900">SUPPRIMER</span></label>
+              <input id="confirm-del" name="confirm" required autoComplete="off" autoCapitalize="characters" placeholder="SUPPRIMER" className="input font-mono" />
+            </div>
+            <button className="btn btn-danger w-full sm:w-auto">Supprimer définitivement l'événement</button>
           </form>
         </div>
       </Section>

@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/env";
 import { db } from "@/lib/db";
 import { fcfa, formatDateTime } from "@/lib/format";
 import { ORDER_STATUS, PROVIDER_LABEL } from "@/lib/labels";
-import { cancelOrderAction, markPaidAction, recheckPaymentAction, resendTicketsEmailAction } from "@/app/admin/actions";
+import { cancelOrderAction, deleteOrderAction, markPaidAction, recheckPaymentAction, resendTicketsEmailAction } from "@/app/admin/actions";
 
 export const metadata = { title: "Commande" };
 
@@ -40,6 +40,7 @@ export default async function OrderDetail({
         actions={
           <>
             <Pill tone={st.tone}>{st.label}</Pill>
+            <Link href={`/admin/receipt/${o.id}`} className="btn btn-ghost">Reçu</Link>
             <Link href={`/admin/email-preview?order=${o.id}`} className="btn btn-ghost">Voir l'e-mail de cette commande</Link>
           </>
         }
@@ -172,6 +173,23 @@ export default async function OrderDetail({
           </table>
         </section>
       )}
+
+      <section className="card border-red-200">
+        <h2 className="text-[14px] font-semibold text-red-800">Supprimer cette transaction</h2>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+          La commande disparaît <strong>définitivement</strong>, avec ses {o.tickets.length} ticket{o.tickets.length > 1 ? "s" : ""} (leurs QR codes ne seront plus valables), ses paiements enregistrés
+          et sa place dans les statistiques{o.status === "PAID" ? " et le chiffre d'affaires" : ""}. {o.status === "PAID" || o.status === "PENDING" ? "Les places sont remises en vente. " : ""}
+          Cela ne rembourse pas le client{o.status === "PAID" ? " : remboursez-le d'abord si nécessaire" : ""}. Impossible à annuler.
+        </p>
+        <form action={deleteOrderAction} className="mt-3 space-y-3">
+          <input type="hidden" name="id" value={o.id} />
+          <div>
+            <label className="label" htmlFor="confirm">Pour confirmer, saisissez la référence <span className="font-mono font-bold text-slate-900">{o.ref}</span></label>
+            <input id="confirm" name="confirm" required autoComplete="off" autoCapitalize="characters" placeholder={o.ref} className="input font-mono" />
+          </div>
+          <button className="btn btn-danger w-full sm:w-auto">Supprimer définitivement</button>
+        </form>
+      </section>
     </div>
   );
 }

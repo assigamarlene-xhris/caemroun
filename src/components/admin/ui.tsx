@@ -3,14 +3,14 @@ import type { ReactNode } from "react";
 /** En-tête de page de l'admin : titre, sous-titre, actions à droite */
 export function PageHeader({ title, description, actions, back }: { title: string; description?: string; actions?: ReactNode; back?: ReactNode }) {
   return (
-    <header className="mb-6">
+    <header className="mb-5 sm:mb-6">
       {back && <div className="mb-2 text-[13px]">{back}</div>}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-bold tracking-tight text-slate-900">{title}</h1>
+          <h1 className="text-[20px] font-bold tracking-tight text-slate-900 sm:text-[22px]">{title}</h1>
           {description && <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-slate-500">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2 [&>.btn]:flex-1 sm:[&>.btn]:flex-none">{actions}</div>}
       </div>
     </header>
   );
@@ -33,7 +33,7 @@ export function StatCard({ label, value, hint, tone = "default" }: { label: stri
   return (
     <div className="card">
       <p className="text-[12px] font-medium text-slate-500">{label}</p>
-      <p className={`mt-1.5 text-[24px] font-bold tracking-tight ${tone === "warn" ? "text-amber-600" : "text-slate-900"}`}>{value}</p>
+      <p className={`mt-1 text-[19px] font-bold tracking-tight sm:mt-1.5 sm:text-[24px] ${tone === "warn" ? "text-amber-600" : "text-slate-900"}`}>{value}</p>
       {hint && <p className="mt-0.5 text-[12px] text-slate-500">{hint}</p>}
     </div>
   );

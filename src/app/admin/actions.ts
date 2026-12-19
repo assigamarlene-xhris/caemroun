@@ -17,9 +17,10 @@ import { mailConfigured, sendMail } from "@/lib/mail";
 import { SITE_NAME } from "@/lib/env";
 import { previewTicketEmail, sendOrderTicketsEmail } from "@/lib/ticket-email";
 import { organizerBalance } from "@/lib/commission";
+import { deleteEventCompletely, deleteOrderCompletely } from "@/lib/purge";
 import { notify } from "@/lib/notify";
 import { SEO_DESC_MAX } from "@/lib/seo";
-import { deleteEvent, deleteTicketType, saveEvent, saveTicketType } from "@/lib/event-ops";
+import { deleteTicketType, saveEvent, saveTicketType } from "@/lib/event-ops";
 
 /* ───────────── utilitaires ───────────── */
 
@@ -63,9 +64,27 @@ export async function saveEventAction(formData: FormData) {
   await saveEvent(formData, ADMIN_CTX);
 }
 
+/** Supprime l'événement ET tout ce qui en dépend (commandes, tickets, paiements, statistiques). Irréversible. */
 export async function deleteEventAction(formData: FormData) {
   await requireAdmin();
-  await deleteEvent(formData, ADMIN_CTX);
+  const id = str(formData, "id");
+  const here = `/admin/events/${id}`;
+  if (str(formData, "confirm").toUpperCase() !== "SUPPRIMER") go(here, "err", "Pour confirmer, saisissez le mot SUPPRIMER.");
+  const r = await deleteEventCompletely(id);
+  if (!r) go("/admin/events", "err", "Événement introuvable.");
+  go("/admin/events", "ok", `« ${r.title} » supprimé définitivement avec ${r.orders} commande${r.orders > 1 ? "s" : ""} et toutes ses statistiques.`);
+}
+
+/** Supprime une transaction (commande) et tout ce qui s'y rattache. Irréversible. */
+export async function deleteOrderAction(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData, "id");
+  const here = `/admin/orders/${id}`;
+  const order = await db.order.findUnique({ where: { id }, select: { ref: true } });
+  if (!order) go("/admin/orders", "err", "Commande introuvable.");
+  if (str(formData, "confirm").toUpperCase() !== order.ref.toUpperCase()) go(here, "err", "Pour confirmer, saisissez exactement la référence de la commande.");
+  await deleteOrderCompletely(id);
+  go("/admin/orders", "ok", `Commande ${order.ref} supprimée définitivement, avec ses tickets et ses paiements.`);
 }
 
 export async function duplicateEventAction(formData: FormData) {

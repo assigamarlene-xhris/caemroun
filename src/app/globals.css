@@ -114,3 +114,101 @@ html[data-theme="bordeaux"] body:not(:has(.admin-root)) {
   .ring-1.bg-orange-50 { background-color: rgba(249, 115, 22, 0.18); color: #fdba74; }
   .ring-1.bg-blue-50 { background-color: rgba(59, 130, 246, 0.18); color: #93c5fd; }
 }
+
+/* ───────────── Admin et espace organisateur sur téléphone ───────────── */
+@media (max-width: 767px) {
+  /* 16 px minimum : en dessous, l'iPhone zoome sur le champ à chaque saisie */
+  .admin-root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .admin-root select,
+  .admin-root textarea {
+    font-size: 16px;
+  }
+  .admin-root .input {
+    min-height: 44px;
+  }
+  /* cibles tactiles confortables */
+  .admin-root .btn {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .admin-root input[type="checkbox"],
+  .admin-root input[type="radio"] {
+    width: 20px;
+    height: 20px;
+  }
+  /* le contenu ne passe pas sous la barre de navigation du bas */
+  .admin-root main {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
+
+  /* tableaux → une carte par ligne (les libellés viennent de ResponsiveTables) */
+  .admin-root .table-admin,
+  .admin-root .table-admin tbody {
+    display: block;
+    width: 100%;
+  }
+  .admin-root .table-admin thead {
+    display: none;
+  }
+  .admin-root .table-admin tbody tr {
+    display: block;
+    padding: 12px 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .admin-root .table-admin tbody tr:last-child {
+    border-bottom: 0;
+  }
+  /* libellé à gauche, valeur à droite ; une valeur sur plusieurs lignes (nom + téléphone) s'empile dans la colonne de droite */
+  .admin-root .table-admin td {
+    display: grid;
+    grid-template-columns: minmax(64px, 38%) 1fr;
+    column-gap: 14px;
+    padding: 5px 0;
+    text-align: right;
+    white-space: normal;
+  }
+  .admin-root .table-admin td::before {
+    content: attr(data-label);
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    align-self: start;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+  }
+  /* les pastilles et autres éléments de la valeur restent à leur taille, calés à droite */
+  .admin-root .table-admin td:not(:first-child) > * {
+    justify-self: end;
+  }
+  /* première cellule = titre de la carte, sans libellé */
+  .admin-root .table-admin td:first-child {
+    display: block;
+    padding: 0 0 8px;
+    text-align: left;
+    font-size: 14px;
+  }
+  .admin-root .table-admin td:first-child::before,
+  .admin-root .table-admin td[data-label=""]::before {
+    display: none;
+  }
+  /* ligne « vide » (aucun résultat) */
+  .admin-root .table-admin td[colspan] {
+    display: block;
+    text-align: center;
+  }
+  /* dernière colonne d'actions (sans titre de colonne) : liens sous la carte */
+  .admin-root .table-admin td[data-label=""]:not(:first-child) {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    text-align: left;
+  }
+  .admin-root .table-admin td[data-label=""]:not(:first-child) a,
+  .admin-root .table-admin td[data-label=""]:not(:first-child) button {
+    padding: 6px 0;
+  }
+}

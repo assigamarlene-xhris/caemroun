@@ -1,0 +1,35 @@
+MISE À JOUR TIKAFRIK : admin mobile, reçus, suppressions
+=========================================================
+
+COMMENT L'INSTALLER
+  1. Décompressez ce zip À LA RACINE de votre projet (là où se trouve package.json).
+     Les dossiers correspondent exactement à ceux du projet : acceptez de remplacer les fichiers existants.
+  2. Aucun changement de base de données, aucune nouvelle dépendance, aucune nouvelle variable.
+  3. Lancez le build / déployez comme d'habitude.
+
+FICHIERS NOUVEAUX (7)
+  src/components/admin/ResponsiveTables.tsx
+  src/components/admin/Receipt.tsx
+  src/app/admin/receipt/[id]/page.tsx
+  src/app/admin/receipt/[id]/PrintButtons.tsx
+  src/app/admin/receipt/[id]/image/route.tsx
+  src/lib/purge.ts
+  src/lib/receipt.ts
+
+FICHIERS REMPLACÉS (7)
+  src/app/globals.css
+  src/components/admin/AdminSidebar.tsx
+  src/components/admin/ui.tsx
+  src/app/admin/(panel)/checkin/CheckinClient.tsx
+  src/app/admin/(panel)/orders/[id]/page.tsx
+  src/app/admin/(panel)/events/[id]/page.tsx
+  src/app/admin/actions.ts
+
+ATTENTION : ces 7 fichiers sont basés sur le zip que vous m'avez envoyé (caemroun-main (2)).
+Si vous avez modifié l'un d'eux depuis, fusionnez à la main au lieu d'écraser.
+
+OÙ TROUVER LES NOUVEAUTÉS
+  Mobile        : barre de navigation en bas, tableaux en cartes, champs et boutons agrandis, contrôle d'entrée refait.
+  Reçu          : fiche d'une commande > bouton « Reçu » (toutes les commandes, même expirées).
+  Suppressions  : fiche d'une commande > « Supprimer cette transaction » ;
+                  fiche d'un événement > « Zone sensible » (saisir SUPPRIMER).

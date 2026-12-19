@@ -21,6 +21,7 @@ import {
   IconUsers,
   IconWallet,
 } from "./icons";
+import { ResponsiveTables } from "./ResponsiveTables";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 type Item = { href: string; label: string; icon: Icon; exact?: boolean; count?: "orders" | "organizers" };
@@ -72,6 +73,20 @@ const ORGANIZER_GROUPS: Group[] = [
   },
 ];
 
+/** Barre de navigation du bas sur téléphone : les 4 écrans du quotidien + « Menu » pour tout le reste. */
+const ADMIN_TABS: Item[] = [
+  { href: "/admin", label: "Accueil", icon: IconDashboard, exact: true },
+  { href: "/admin/events", label: "Événements", icon: IconCalendar },
+  { href: "/admin/orders", label: "Commandes", icon: IconReceipt, count: "orders" },
+  { href: "/admin/checkin", label: "Entrée", icon: IconScan },
+];
+const ORGANIZER_TABS: Item[] = [
+  { href: "/espace", label: "Accueil", icon: IconDashboard, exact: true },
+  { href: "/espace/events", label: "Événements", icon: IconCalendar },
+  { href: "/espace/orders", label: "Ventes", icon: IconReceipt },
+  { href: "/espace/checkin", label: "Entrée", icon: IconScan },
+];
+
 type Props = {
   email: string;
   siteName: string;
@@ -82,6 +97,7 @@ type Props = {
 
 export function AdminSidebar({ email, siteName, counts, logout, variant = "admin" }: Props) {
   const GROUPS = variant === "organizer" ? ORGANIZER_GROUPS : ADMIN_GROUPS;
+  const TABS = variant === "organizer" ? ORGANIZER_TABS : ADMIN_TABS;
   const path = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -92,6 +108,13 @@ export function AdminSidebar({ email, siteName, counts, logout, variant = "admin
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+  // le fond ne défile pas derrière le menu ouvert
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   const brand = (
@@ -178,13 +201,15 @@ export function AdminSidebar({ email, siteName, counts, logout, variant = "admin
         <Link href={variant === "organizer" ? "/espace" : "/admin"} className="text-[15px] font-bold text-slate-900">
           {siteName}
         </Link>
-        <span className="w-9" />
+        <Link href="/" target="_blank" aria-label="Voir le site" className="-mr-1 rounded-lg p-2 text-slate-500 hover:bg-slate-100">
+          <IconExternal className="h-5 w-5" />
+        </Link>
       </div>
 
       {/* tiroir mobile */}
       {open && <div className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[#15171C] transition-transform duration-200 lg:z-30 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-[#15171C] lg:w-64 transition-transform duration-200 lg:z-30 lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -197,6 +222,51 @@ export function AdminSidebar({ email, siteName, counts, logout, variant = "admin
         {nav}
         {footer}
       </aside>
+
+      {/* barre du bas sur téléphone */}
+      <nav
+        aria-label="Navigation rapide"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <ul className="mx-auto grid max-w-lg grid-cols-5">
+          {TABS.map((t) => {
+            const active = t.exact ? path === t.href : path.startsWith(t.href);
+            const Icon = t.icon;
+            const count = t.count ? (counts[t.count] ?? 0) : 0;
+            return (
+              <li key={t.href}>
+                <Link
+                  href={t.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex flex-col items-center gap-0.5 px-1 pb-2 pt-2.5 text-[10.5px] font-semibold transition ${active ? "text-brand" : "text-slate-500"}`}
+                >
+                  {active && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b bg-brand" />}
+                  <span className="relative">
+                    <Icon className="h-[22px] w-[22px]" />
+                    {count > 0 && (
+                      <span className="absolute -right-2.5 -top-1.5 grid min-w-[16px] place-items-center rounded-full bg-brand px-1 text-[9px] font-bold leading-4 text-white">{count}</span>
+                    )}
+                  </span>
+                  {t.label}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Ouvrir le menu complet"
+              className="flex w-full flex-col items-center gap-0.5 px-1 pb-2 pt-2.5 text-[10.5px] font-semibold text-slate-500"
+            >
+              <IconMenu className="h-[22px] w-[22px]" />
+              Menu
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <ResponsiveTables />
     </>
   );
 }
