@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { logoutCustomerAction } from "@/app/compte/actions";
 import { CATEGORIES } from "@/lib/categories";
@@ -12,6 +12,9 @@ const row = "block border-b border-gray-200 py-3.5 text-[16px] font-semibold";
 export function SiteMenu({ name }: { name: string | null }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const [mounted, setMounted] = useState(false);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) return;
@@ -19,7 +22,9 @@ export function SiteMenu({ name }: { name: string | null }) {
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", esc);
+    const focus = setTimeout(() => closeButton.current?.focus(), 80);
     return () => {
+      clearTimeout(focus);
       document.body.style.overflow = overflow;
       window.removeEventListener("keydown", esc);
     };
@@ -33,13 +38,13 @@ export function SiteMenu({ name }: { name: string | null }) {
         </svg>
       </button>
 
-      {open &&
+      {mounted &&
         createPortal(
-          <div className="fixed inset-0 z-[60] flex justify-end bg-black/60 font-admin text-ink" onClick={close}>
-            <aside role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.stopPropagation()} className="h-full w-[84%] max-w-xs overflow-y-auto bg-white px-5 pb-8 pt-4">
+          <div className={`fixed inset-0 z-[60] flex justify-start bg-black/60 font-admin text-ink transition-all duration-300 motion-reduce:transition-none ${open ? "visible opacity-100" : "invisible opacity-0"}`} onClick={close}>
+            <aside role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.stopPropagation()} className={`h-full w-[84%] max-w-xs overflow-y-auto bg-white px-5 pb-8 pt-4 shadow-sheet transition-transform duration-300 ease-out motion-reduce:transition-none ${open ? "translate-x-0" : "-translate-x-full"}`}>
               <div className="flex items-center justify-between">
                 <p className="text-[15px] font-bold">{name ? `Bonjour ${name}` : "Menu"}</p>
-                <button type="button" autoFocus onClick={close} aria-label="Fermer le menu" className="grid h-11 w-11 place-items-center text-[26px]">×</button>
+                <button type="button" ref={closeButton} onClick={close} aria-label="Fermer le menu" className="grid h-11 w-11 place-items-center text-[26px]">×</button>
               </div>
               <nav aria-label="Principal">
                 <Link href="/" onClick={close} className={row}>Accueil</Link>

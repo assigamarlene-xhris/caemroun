@@ -36,12 +36,12 @@ export function CheckoutView({ providers, token, backHref, secondsLeft, event, i
           <button
             onClick={() => router.push(backHref)}
             aria-label="Retour à l'événement"
-            className="absolute left-4 top-1/2 -translate-y-1/2 p-1"
+            className="absolute right-4 top-1/2 -translate-y-1/2 p-1"
           >
             <ArrowLeft className="h-6 w-6" />
           </button>
-          <div className="absolute right-4 top-1/2 -translate-y-1/2">{menu}</div>
-          <div className="px-12 text-center">
+          <div className="absolute left-4 top-1/2 -translate-y-1/2">{menu}</div>
+          <div className="px-14 text-center">
             <h1 className="text-[15px] font-extrabold leading-tight">Récapitulatif de commande</h1>
             <p className={`mt-0.5 flex items-center justify-center gap-2 text-[13px] ${expired ? "text-brand" : "text-gray-500"}`}>
               <ClockFilled className="h-5 w-5" />
@@ -191,7 +191,7 @@ function PaymentSheet({ providers, token, total, onClose, buyer }: { buyer?: Pro
         aria-modal="true"
         aria-label="Paiement"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[32px] bg-white shadow-sheet"
+        className="tk-sheet max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[32px] bg-white shadow-sheet"
       >
         <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
           <button

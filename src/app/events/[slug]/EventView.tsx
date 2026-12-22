@@ -209,10 +209,12 @@ export function EventView({ event, tickets, draft, menu }: { event: EventData; t
   const sheetOpen = count > 0;
 
   return (
-    <div className="min-h-screen bg-white" style={{ paddingBottom: sheetOpen ? 360 : 96 }}>
+    <div className="min-h-screen bg-white lg:!pb-12" style={{ paddingBottom: sheetOpen ? 360 : 96 }}>
       {/* barre du haut */}
       <header className="sticky top-0 z-30 bg-white shadow-[0_1px_8px_rgba(0,0,0,.08)]">
-        <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-4">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 lg:px-8">
+          <div className="flex items-center gap-3">
+          {menu}
           <button
             onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
             aria-label="Retour"
@@ -220,6 +222,7 @@ export function EventView({ event, tickets, draft, menu }: { event: EventData; t
           >
             <ArrowLeft className="h-7 w-7" />
           </button>
+          </div>
           <div className="flex items-center gap-5">
             <ThemeToggle className="border-transparent" />
             <button onClick={share} aria-label="Partager">
@@ -228,20 +231,20 @@ export function EventView({ event, tickets, draft, menu }: { event: EventData; t
             <button onClick={toggleFav} aria-label="Ajouter aux favoris" aria-pressed={fav}>
               <Heart filled={fav} className={`h-7 w-7 ${fav ? "text-brand" : ""}`} />
             </button>
-            {menu}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 pt-7">
+      <main className="mx-auto max-w-2xl px-4 pt-7 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8">
         {draft && (
-          <p className="mb-4 rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900">
+          <p className="mb-4 rounded-lg bg-amber-100 lg:col-span-2 px-3 py-2 text-sm font-semibold text-amber-900">
             Aperçu : cet événement n'est pas encore publié.
           </p>
         )}
 
+        <div className="tk-up">
         <BadgeRow badges={event.badges} className="mb-2.5" />
-        <h1 className="text-[20px] font-extrabold uppercase leading-tight">{event.title}</h1>
+        <h1 className="text-[20px] font-extrabold uppercase leading-tight lg:text-[32px]">{event.title}</h1>
 
         <div className="mt-6 space-y-4 text-[15px]">
           <p className="flex items-center gap-3 text-ink/90">
@@ -289,8 +292,10 @@ export function EventView({ event, tickets, draft, menu }: { event: EventData; t
           )}
         </div>
 
+        </div>
+
         {/* onglets */}
-        <div className="mt-7 overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="tk-up [animation-delay:150ms] lg:mt-0 mt-7 overflow-hidden rounded-xl border border-gray-200 bg-white">
           <div role="tablist" className="flex items-stretch border-b-2 border-gray-200 bg-[#F6F7F8]">
             {(
               [
@@ -355,7 +360,7 @@ export function EventView({ event, tickets, draft, menu }: { event: EventData; t
 
       {/* panier */}
       {sheetOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl rounded-t-[28px] bg-white px-5 pb-6 pt-5 shadow-sheet">
+        <div className="tk-sheet fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl rounded-t-[28px] bg-white px-5 pb-6 pt-5 shadow-sheet lg:left-auto lg:right-6 lg:bottom-6 lg:mx-0 lg:max-h-[80vh] lg:w-96 lg:overflow-y-auto lg:rounded-3xl lg:border lg:border-gray-200">
           <div className="flex items-center justify-between">
             <span className="text-[17px] text-gray-500">Total</span>
             <div className="flex items-center gap-4">

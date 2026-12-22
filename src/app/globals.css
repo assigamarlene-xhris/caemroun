@@ -85,6 +85,7 @@ html[data-theme="dark"] body:not(:has(.admin-root)) {
   .bg-gray-100 { background-color: #1a1a1e; }
   .bg-gray-200 { background-color: #2a2a30; }
   .bg-tab { background-color: #141417; }
+  [role="tablist"] { background-color: #141417; }
   .bg-brand-soft { background-color: rgba(229, 17, 79, 0.2); }
 
   .text-ink, .text-ink\/90 { color: #f4f4f5; }
@@ -216,3 +217,16 @@ html[data-theme="dark"] body:not(:has(.admin-root)) {
     padding: 6px 0;
   }
 }
+
+/* ───────────── Animations (coupées si l'appareil demande moins de mouvement) ───────────── */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .tk-up { animation: tk-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .tk-zoom { animation: tk-zoom 3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .tk-write { animation: tk-write 1.2s 0.5s ease-out backwards; }
+  .tk-sheet { animation: tk-sheet 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+}
+@keyframes tk-up { from { opacity: 0; transform: translateY(18px); } }
+@keyframes tk-zoom { from { transform: scale(1.15); } }
+@keyframes tk-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
+@keyframes tk-sheet { from { opacity: 0; transform: translateY(100%); } }

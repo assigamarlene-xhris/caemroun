@@ -90,26 +90,26 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
         <section className="relative overflow-hidden bg-[#09080B] text-white">
           <div className="relative h-60 sm:h-72 lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[62%]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hero.jpg" alt="" className="h-full w-full object-cover" />
+            <img src="/hero.jpg" alt="" className="tk-zoom h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#09080B] via-transparent to-transparent lg:bg-gradient-to-r" />
-            <p className="absolute right-4 top-4 -rotate-6 text-right font-['Caveat',cursive] text-[28px] leading-[0.95] lg:right-10 lg:top-12 lg:text-[44px]">
+            <p className="tk-write absolute right-4 top-4 -rotate-6 text-right font-['Caveat',cursive] text-[28px] leading-[0.95] lg:right-10 lg:top-12 lg:text-[44px]">
               Vivez l’émotion
               <br />
               en grand !
             </p>
           </div>
-          <div className="relative mx-auto -mt-10 max-w-6xl px-4 pb-7 lg:mt-0 lg:py-16">
-            <h1 className="text-[31px] font-extrabold leading-[1.08] tracking-tight sm:text-[40px] lg:max-w-xl lg:text-[50px]">
+          <div className="relative mx-auto -mt-10 max-w-7xl px-4 pb-7 lg:mt-0 lg:px-8 lg:py-24">
+            <h1 className="tk-up text-[31px] font-extrabold leading-[1.08] tracking-tight sm:text-[40px] lg:max-w-2xl lg:text-[58px]">
               Réservez vos billets pour les plus grands <span className="text-[#E5114F]">événements !</span>
             </h1>
-            <p className="mt-3 text-[16px] text-white/75">Concerts, spectacles, festivals et bien plus encore.</p>
-            <a href="#evenements" className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-[#B30A3C] px-7 text-[15px] font-bold hover:bg-[#E5114F] sm:inline-flex sm:w-auto">
+            <p className="tk-up mt-3 text-[16px] text-white/75 [animation-delay:120ms] lg:text-[18px]">Concerts, spectacles, festivals et bien plus encore.</p>
+            <a href="#evenements" className="tk-up [animation-delay:240ms] active:scale-95 mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-[#B30A3C] px-7 text-[15px] font-bold hover:bg-[#E5114F] sm:inline-flex sm:w-auto">
               Découvrir les événements
             </a>
           </div>
         </section>
 
-        <div id="evenements" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-6">
+        <div id="evenements" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-6">
           <form action="/#evenements" role="search" className="mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-gray-300 bg-white p-1.5 pl-4">
             <Icon d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z M21 21l-4.3-4.3" className="h-5 w-5 shrink-0 text-mute" />
             <input id="recherche" name="q" type="search" defaultValue={q} aria-label="Rechercher un événement" placeholder="Artiste, lieu, ville" style={{ background: "transparent", border: 0 }} className="min-w-0 flex-1 text-[16px] text-ink outline-none placeholder:text-mute" />
@@ -131,9 +131,7 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
 
           <div className="mb-4 mt-7 flex items-center justify-between gap-3">
             <h2 className="border-l-4 border-brand pl-3 text-[21px] font-extrabold">Événements à venir</h2>
-            {(q || category || city) && (
-              <Link href="/#evenements" className="shrink-0 py-2 text-[14px] font-bold text-brand">Voir tout</Link>
-            )}
+            <Link href="/#evenements" className="shrink-0 py-2 text-[14px] font-bold text-brand">Voir tout</Link>
           </div>
 
           {cities.length > 1 && (
@@ -152,7 +150,7 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
             </p>
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {shown.map((e) => {
+              {shown.map((e, index) => {
                 const buyable = e.ticketTypes.filter((t) => remaining(t) > 0 && !t.soldOutOverride);
                 const from = buyable.length ? Math.min(...buyable.map((t) => t.price)) : null;
                 const badges = toPublicBadges(e.badges);
@@ -160,15 +158,15 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
                 const left = e.ticketTypes.reduce((a, t) => a + Math.max(remaining(t), 0), 0);
                 const almostGone = cap > 0 && left > 0 && left / cap <= 0.1;
                 return (
-                  <li key={e.id}>
-                    <Link href={`/events/${e.slug}`} className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white hover:border-brand">
+                  <li key={e.id} className="tk-up" style={{ animationDelay: `${Math.min(index, 7) * 90}ms` }}>
+                    <Link href={`/events/${e.slug}`} className="group flex h-full transition duration-300 hover:shadow-pop motion-safe:hover:-translate-y-1.5 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white hover:border-brand">
                       <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#5C0B24] to-[#160309]">
                         {e.posterUrl && (
                           <>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={e.posterUrl} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl" />
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={e.posterUrl} alt={`Affiche : ${e.title}`} loading="lazy" decoding="async" className="relative mx-auto h-full w-full object-contain" />
+                            <img src={e.posterUrl} alt={`Affiche : ${e.title}`} loading="lazy" decoding="async" className="relative mx-auto h-full w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-105" />
                           </>
                         )}
                         <span className="absolute right-3 top-3 rounded-lg bg-brand px-2.5 py-1 text-[12px] font-bold text-white">{categoryOf(e.category).tag}</span>
@@ -206,7 +204,7 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
         </div>
 
         <ul className="border-y border-gray-200">
-          <li className="mx-auto grid max-w-6xl grid-cols-2 gap-x-3 gap-y-5 px-4 py-6 lg:grid-cols-4">
+          <li className="mx-auto grid max-w-7xl grid-cols-2 gap-x-3 gap-y-5 px-4 py-6 lg:grid-cols-4">
             {TRUST.map((t) => (
               <span key={t.label} className="flex items-center gap-3 text-[14px] font-semibold">
                 <Icon d={t.icon} className="h-7 w-7 shrink-0 text-brand" />
@@ -216,7 +214,7 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
           </li>
         </ul>
 
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-8 sm:grid-cols-2">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-8 sm:grid-cols-2">
           <section id="a-propos" className="scroll-mt-20">
             <h2 className="text-[18px] font-extrabold">À propos</h2>
             <p className="mt-2 text-[14px] leading-relaxed text-mute">{settings.site_description}</p>
