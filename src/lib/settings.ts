@@ -14,6 +14,7 @@ export const SETTING_DEFAULTS = {
   organizers_open: "true", // inscriptions ouvertes
   organizers_auto_approve: "false", // true = compte actif tout de suite, sinon validation par l'admin
   organizers_review_events: "true", // true = chaque événement est validé par l'admin avant publication
+  stats_reset_at: "", // date de remise à zéro des statistiques du tableau de bord (vide = tout compter)
 } as const;
 
 export type SettingKey = keyof typeof SETTING_DEFAULTS;

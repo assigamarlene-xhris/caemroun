@@ -6,12 +6,12 @@ import { Flash } from "@/components/Flash";
 import { badgeColor } from "@/lib/badges";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
-import { duplicateEventAction } from "@/app/admin/actions";
+import { deleteEventAction, duplicateEventAction } from "@/app/admin/actions";
 
 export const metadata = { title: "Événements" };
 
 export default async function EventsPage({ searchParams }: { searchParams: { ok?: string; err?: string } }) {
-  const events = await db.event.findMany({ orderBy: { startsAt: "desc" }, include: { ticketTypes: true, badges: true, organizer: { select: { orgName: true } } } });
+  const events = await db.event.findMany({ orderBy: { startsAt: "desc" }, include: { ticketTypes: true, badges: true, organizer: { select: { orgName: true } }, _count: { select: { orders: true } } } });
   return (
     <div>
       <PageHeader
@@ -86,6 +86,17 @@ export default async function EventsPage({ searchParams }: { searchParams: { ok?
                     <Link href={`/admin/events/${e.id}`} className="font-semibold text-brand">
                       Modifier
                     </Link>
+                    <form action={deleteEventAction} className="ml-3 inline">
+                      <input type="hidden" name="id" value={e.id} />
+                      <input type="hidden" name="confirm" value="SUPPRIMER" />
+                      <ConfirmButton
+                        type="submit"
+                        className="font-semibold text-red-600 hover:underline"
+                        message={`Supprimer définitivement « ${e.title} » ?\n\nCommandes supprimées avec lui : ${e._count.orders}. Les tickets émis ne seront plus valables, les paiements enregistrés seront effacés et aucun remboursement n'est effectué. Action irréversible.`}
+                      >
+                        Supprimer
+                      </ConfirmButton>
+                    </form>
                   </td>
                 </tr>
               );

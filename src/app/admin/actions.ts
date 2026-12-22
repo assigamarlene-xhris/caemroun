@@ -54,6 +54,22 @@ export async function logoutAction() {
   redirect("/admin/login");
 }
 
+/* ───────────── statistiques ───────────── */
+
+/** Remet à zéro les statistiques du tableau de bord. Aucune commande ni aucun ticket n'est supprimé. */
+export async function resetStatsAction() {
+  await requireAdmin();
+  await saveSettings({ stats_reset_at: new Date().toISOString() });
+  go("/admin", "ok", "Statistiques remises à zéro. Vos commandes et vos tickets sont conservés.");
+}
+
+/** Recompte toutes les ventes, y compris celles d'avant la remise à zéro. */
+export async function restoreStatsAction() {
+  await requireAdmin();
+  await saveSettings({ stats_reset_at: "" });
+  go("/admin", "ok", "Statistiques complètes réaffichées.");
+}
+
 /* ───────────── événements ───────────── */
 
 const ADMIN_CTX = { base: "/admin/events" };

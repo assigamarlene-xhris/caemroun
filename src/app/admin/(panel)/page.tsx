@@ -1,31 +1,40 @@
 import Link from "next/link";
 import { IconAlert, IconPlus } from "@/components/admin/icons";
 import { EmptyState, PageHeader, Pill, StatCard } from "@/components/admin/ui";
+import { resetStatsAction, restoreStatsAction } from "@/app/admin/actions";
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
 import { fcfa, formatDateTime } from "@/lib/format";
 import { ORDER_STATUS } from "@/lib/labels";
 import { releaseExpiredOrders } from "@/lib/orders";
-import { enabledProviders } from "@/lib/settings";
+import { enabledProviders, getSettings } from "@/lib/settings";
 
 export const metadata = { title: "Tableau de bord" };
 
 const DAYS = 14;
 const TZ_OFFSET = 3600_000; // heure du Cameroun (UTC+1)
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: { ok?: string; err?: string } }) {
   await releaseExpiredOrders();
-  const since = new Date(Date.now() - DAYS * 24 * 3600_000);
-  const [paid, pending, refunds, events, recent, lastPaid, providers, commission] = await Promise.all([
-    db.order.aggregate({ where: { status: "PAID" }, _sum: { total: true }, _count: true }),
+  const { stats_reset_at } = await getSettings();
+  const resetAt = stats_reset_at ? new Date(stats_reset_at) : null;
+  const windowStart = new Date(Date.now() - DAYS * 24 * 3600_000);
+  const since = resetAt && resetAt > windowStart ? resetAt : windowStart;
+  // ventes prises en compte : uniquement celles payées après la dernière remise à zéro
+  const counted = { status: "PAID" as const, ...(resetAt ? { paidAt: { gte: resetAt } } : {}) };
+  const [paid, pending, refunds, events, recent, lastPaid, providers, commission, soldItems] = await Promise.all([
+    db.order.aggregate({ where: counted, _sum: { total: true }, _count: true }),
     db.order.count({ where: { status: "PENDING" } }),
     db.order.count({ where: { status: "REFUND_REQUIRED" } }),
     db.event.findMany({ orderBy: { startsAt: "desc" }, take: 8, include: { ticketTypes: true } }),
     db.order.findMany({ orderBy: { createdAt: "desc" }, take: 8, include: { event: true } }),
     db.order.findMany({ where: { status: "PAID", paidAt: { gte: since } }, select: { total: true, paidAt: true } }),
     enabledProviders(),
-    db.order.aggregate({ where: { status: "PAID" }, _sum: { commissionAmount: true } }),
+    db.order.aggregate({ where: counted, _sum: { commissionAmount: true } }),
+    db.orderItem.aggregate({ where: { order: counted }, _sum: { quantity: true } }),
   ]);
-  const ticketsSold = events.reduce((s, e) => s + e.ticketTypes.reduce((a, t) => a + t.sold, 0), 0);
+  const ticketsSold = soldItems._sum.quantity ?? 0;
 
   // ventes par jour sur les 14 derniers jours
   const buckets = Array.from({ length: DAYS }, (_, i) => {
@@ -47,11 +56,31 @@ export default async function Dashboard() {
         title="Tableau de bord"
         description="Vos ventes et vos événements en un coup d'œil."
         actions={
-          <Link href="/admin/events/new" className="btn btn-primary">
-            <IconPlus className="h-4 w-4" /> Nouvel événement
-          </Link>
+          <>
+            <form action={resetStatsAction}>
+              <ConfirmButton
+                type="submit"
+                className="btn btn-danger"
+                message="Remettre les statistiques à zéro ? Les commandes et les tickets sont conservés, et vous pourrez tout réafficher."
+              >
+                Supprimer les statistiques
+              </ConfirmButton>
+            </form>
+            <Link href="/admin/events/new" className="btn btn-primary">
+              <IconPlus className="h-4 w-4" /> Nouvel événement
+            </Link>
+          </>
         }
       />
+
+      <Flash ok={searchParams.ok} err={searchParams.err} />
+
+      {resetAt && (
+        <form action={restoreStatsAction} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-[13px]">
+          <span>Statistiques comptées depuis le {formatDateTime(resetAt)}.</span>
+          <button className="font-semibold text-brand hover:underline">Tout réafficher</button>
+        </form>
+      )}
 
       {refunds > 0 && (
         <Link
