@@ -50,6 +50,7 @@ model Event {
   seoDescription String?
   mapUrl        String?
   artists       String?
+  category      String       @default("AUTRE")
   organizerId   String?
   organizer     Organizer?   @relation(fields: [organizerId], references: [id], onDelete: Restrict)
   submittedAt   DateTime?

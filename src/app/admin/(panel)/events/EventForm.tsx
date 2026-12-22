@@ -1,4 +1,5 @@
 import type { Badge, Event } from "@prisma/client";
+import { CATEGORIES } from "@/lib/categories";
 import { BadgePicker } from "@/components/admin/BadgePicker";
 import { SeoFields } from "@/components/admin/SeoFields";
 import { Section } from "@/components/admin/ui";
@@ -28,6 +29,15 @@ export function EventForm({ event, badges = [], action = saveEventAction, organi
           <div>
             <label className="label" htmlFor="title">Titre de l'événement</label>
             <input id="title" name="title" required defaultValue={event?.title} className="input" placeholder="Ex : Concert Homecoming" />
+          </div>
+          <div>
+            <label className="label" htmlFor="category">Catégorie</label>
+            <select id="category" name="category" defaultValue={event?.category ?? "AUTRE"} className="input">
+              {CATEGORIES.map((c) => (
+                <option key={c.key} value={c.key}>{c.label}</option>
+              ))}
+            </select>
+            <p className="hint">Sert aux filtres de la page d'accueil.</p>
           </div>
           <div>
             <label className="label" htmlFor="artists">Artiste(s) à l'affiche (optionnel)</label>

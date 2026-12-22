@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { isCategory } from "./categories";
 import { checked, go, ids, str } from "./action-utils";
 import { db } from "./db";
 import { adminInbox, notify } from "./notify";
@@ -85,7 +86,9 @@ export async function saveEvent(formData: FormData, ctx: OpsCtx) {
     submittedAt = null; // l'admin publie : plus rien à valider
   }
 
+  const category = str(formData, "category");
   const data = {
+    category: isCategory(category) ? category : "AUTRE",
     title,
     slug,
     startsAt: startsAt!,

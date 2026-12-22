@@ -121,6 +121,7 @@ export async function duplicateEventAction(formData: FormData) {
       venue: source.venue,
       mapUrl: source.mapUrl,
       artists: source.artists,
+      category: source.category,
       city: source.city,
       organizerName: source.organizerName,
       description: source.description,
