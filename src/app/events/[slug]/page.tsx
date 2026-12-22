@@ -1,3 +1,5 @@
+import { SiteMenu } from "@/components/SiteMenu";
+import { getCustomer } from "@/lib/customer-auth";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
@@ -70,6 +72,7 @@ export default async function EventPage({ params }: { params: { slug: string } }
     <>
       {event.published && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />}
       <EventView
+        menu={<SiteMenu name={(await getCustomer())?.name ?? null} />}
       draft={!event.published}
       event={{
         id: event.id,

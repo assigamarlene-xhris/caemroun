@@ -138,7 +138,7 @@ export async function saveEvent(formData: FormData, ctx: OpsCtx) {
     });
   }
   const msg = submitted
-    ? "Événement envoyé à l'équipe TikAfrik pour validation. Vous serez prévenu par e-mail."
+    ? "Événement envoyé à l'équipe Tick237 pour validation. Vous serez prévenu par e-mail."
     : id
       ? "Événement enregistré."
       : "Événement créé. Ajoutez maintenant les types de tickets.";

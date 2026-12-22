@@ -31,6 +31,7 @@ export async function getSession() {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());
+    if (payload.role || !payload.email) return null; // jeton d'organisateur ou autre : refusé
     return { id: String(payload.sub), email: String(payload.email ?? "") };
   } catch {
     return null;

@@ -1,7 +1,6 @@
+import { SiteHeader } from "@/components/SiteHeader";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { SITE_NAME, SITE_URL } from "@/lib/env";
 
 export const metadata: Metadata = {
@@ -20,18 +19,14 @@ function H2({ children }: { children: React.ReactNode }) {
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-white">
-      <header className="shadow-[0_1px_8px_rgba(0,0,0,.08)]">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
-          <Link href="/" className="text-xl font-extrabold tracking-tight">
-            Tik<span className="text-brand">Afrik</span>
-          </Link>
-          <ThemeToggle />
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="mx-auto max-w-3xl px-4 py-8 text-[14px] leading-relaxed text-gray-700">
         <h1 className="text-[24px] font-extrabold text-ink">Politique de confidentialité</h1>
         <p className="mt-1 text-[13px] text-gray-500">Dernière mise à jour : {UPDATED}</p>
+
+        <H2>Compte facultatif</H2>
+        <p>Si vous créez un compte, nous conservons votre nom, votre adresse e-mail et votre code sous forme chiffrée, pour vous montrer vos billets.</p>
 
         <H2>Qui sommes-nous ?</H2>
         <p>

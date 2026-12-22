@@ -133,7 +133,7 @@ export function EventForm({ event, badges = [], action = saveEventAction, organi
         title="Publication"
         description={
           organizer?.reviewRequired
-            ? "Votre événement est relu par l'équipe TikAfrik avant d'apparaître sur le site."
+            ? "Votre événement est relu par l'équipe Tick237 avant d'apparaître sur le site."
             : undefined
         }
       >
@@ -144,11 +144,11 @@ export function EventForm({ event, badges = [], action = saveEventAction, organi
             </p>
           )}
           {event?.submittedAt && !event.published && (
-            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">En attente de validation par l'équipe TikAfrik.</p>
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">En attente de validation par l'équipe Tick237.</p>
           )}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <label className="flex items-center gap-2.5 text-[13px] font-medium">
-              <input type="checkbox" name="published" defaultChecked={event?.published || !!event?.submittedAt} className="h-4 w-4 accent-[#DC3330]" />
+              <input type="checkbox" name="published" defaultChecked={event?.published || !!event?.submittedAt} className="h-4 w-4 accent-[#C30B44]" />
               {awaitingReview ? "Soumettre à la validation pour publication" : "Publié : visible sur le site et dans Google"}
             </label>
             <button className="btn btn-primary">{event ? "Enregistrer l'événement" : "Créer l'événement"}</button>

@@ -1,3 +1,4 @@
+import { SiteHeader } from "@/components/SiteHeader";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Flash } from "@/components/Flash";
@@ -12,11 +13,10 @@ export default async function OrgLoginPage({ searchParams }: { searchParams: { o
   const o = await getOrganizer();
   if (o?.status === "ACTIVE") redirect("/espace");
   return (
-    <div className="admin-root lining grid min-h-screen place-items-center bg-[#F4F5F7] px-5 py-10 font-admin">
+    <div className="min-h-screen bg-[#F6F7F8] font-admin text-ink">
+      <SiteHeader />
+      <div className="grid place-items-center px-5 py-10">
       <form action={loginOrganizerAction} className="w-full max-w-sm">
-        <Link href="/" className="mb-6 inline-block text-xl font-extrabold tracking-tight text-slate-900">
-          Tik<span className="text-brand">{SITE_NAME.replace(/^Tik/i, "") || "Afrik"}</span>
-        </Link>
         <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Espace organisateur</h1>
         <p className="mb-6 mt-1 text-[13px] text-slate-500">Connectez-vous pour gérer vos événements et vos ventes.</p>
         <Flash ok={searchParams.ok} err={searchParams.err} />
@@ -30,6 +30,7 @@ export default async function OrgLoginPage({ searchParams }: { searchParams: { o
           <Link href="/espace/inscription" className="font-semibold text-brand hover:underline">Vendre mes tickets</Link>
         </p>
       </form>
+      </div>
     </div>
   );
 }

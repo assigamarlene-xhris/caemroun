@@ -13,9 +13,9 @@ export async function notify(to: string, subject: string, lines: string[], cta?:
   if (!to || !mailConfigured()) return;
   const link = cta ? `${SITE_URL}${cta.path}` : null;
   const html = `<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:520px;margin:auto;color:#111827;line-height:1.6;font-size:15px">
-  <p style="font-size:20px;font-weight:800;margin:0 0 16px"><span style="color:#DC3330">${esc(SITE_NAME)}</span></p>
+  <p style="font-size:20px;font-weight:800;margin:0 0 16px"><span style="color:#C30B44">${esc(SITE_NAME)}</span></p>
   ${lines.map((l) => `<p style="margin:0 0 10px">${esc(l)}</p>`).join("")}
-  ${link ? `<p style="margin:18px 0"><a href="${link}" style="background:#DC3330;color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:999px;display:inline-block">${esc(cta!.label)}</a></p>` : ""}
+  ${link ? `<p style="margin:18px 0"><a href="${link}" style="background:#C30B44;color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:999px;display:inline-block">${esc(cta!.label)}</a></p>` : ""}
   <p style="color:#9CA3AF;font-size:12px;margin-top:24px">${esc(SITE_NAME)} · ${esc(SITE_URL.replace(/^https?:\/\//, ""))}</p></div>`;
   const text = [...lines, link ? `${cta!.label} : ${link}` : ""].filter(Boolean).join("\n\n");
   try {

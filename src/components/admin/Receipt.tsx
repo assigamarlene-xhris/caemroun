@@ -33,7 +33,7 @@ export function Receipt({ r }: { r: ReceiptData }) {
     <article className="mx-auto w-full max-w-[400px] rounded-2xl border border-slate-200 bg-white p-5 text-[13px] leading-relaxed shadow-sm print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
       <header className="text-center">
         <p className="text-[26px] font-extrabold tracking-tight text-slate-900">
-          Tik<span className="text-brand">{SITE_NAME.replace(/^Tik/i, "") || "Afrik"}</span>
+          Tick<span className="text-brand">237</span>
         </p>
         <p className="mt-1 text-[12px] font-bold tracking-[0.18em] text-slate-500">{r.title}</p>
         <p className="mt-2 font-mono text-[14px] font-bold text-slate-900">{r.number}</p>

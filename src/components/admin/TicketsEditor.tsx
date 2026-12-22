@@ -130,7 +130,7 @@ function TicketFields({ eventId, t, badges, saveAction }: { eventId: string; t?:
           </select>
         </div>
         <label className="flex items-center gap-2 self-end pb-2 text-[13px] font-medium">
-          <input type="checkbox" name="autoTags" defaultChecked={t ? t.autoTags : true} className="h-4 w-4 accent-[#DC3330]" />
+          <input type="checkbox" name="autoTags" defaultChecked={t ? t.autoTags : true} className="h-4 w-4 accent-[#C30B44]" />
           Étiquettes automatiques (« Plus demandé »)
         </label>
       </div>
@@ -143,10 +143,10 @@ function TicketFields({ eventId, t, badges, saveAction }: { eventId: string; t?:
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-5 text-[13px] font-medium">
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="active" defaultChecked={t ? t.active : true} className="h-4 w-4 accent-[#DC3330]" /> Visible sur le site
+            <input type="checkbox" name="active" defaultChecked={t ? t.active : true} className="h-4 w-4 accent-[#C30B44]" /> Visible sur le site
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="soldOutOverride" defaultChecked={t?.soldOutOverride} className="h-4 w-4 accent-[#DC3330]" /> Forcer « Sold out »
+            <input type="checkbox" name="soldOutOverride" defaultChecked={t?.soldOutOverride} className="h-4 w-4 accent-[#C30B44]" /> Forcer « Sold out »
           </label>
         </div>
         <button className="btn btn-primary">{t ? "Enregistrer" : "Ajouter le ticket"}</button>

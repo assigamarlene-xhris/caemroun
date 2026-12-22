@@ -29,7 +29,7 @@ export default async function OrganizerDashboard({ searchParams }: { searchParam
     <div className="space-y-7">
       <PageHeader
         title={`Bonjour ${o.name.split(" ")[0]}`}
-        description={`Vos ventes et ce qui vous sera reversé. Commission TikAfrik : ${rate} % du prix des tickets vendus.`}
+        description={`Vos ventes et ce qui vous sera reversé. Commission Tick237 : ${rate} % du prix des tickets vendus.`}
         actions={
           <Link href="/espace/events/new" className="btn btn-primary">
             <IconPlus className="h-4 w-4" /> Nouvel événement
@@ -48,7 +48,7 @@ export default async function OrganizerDashboard({ searchParams }: { searchParam
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Ventes" value={fcfa(b.gross)} hint={`${b.tickets} ticket${b.tickets > 1 ? "s" : ""} vendu${b.tickets > 1 ? "s" : ""}`} />
-        <StatCard label="Commission TikAfrik" value={fcfa(b.commission)} />
+        <StatCard label="Commission Tick237" value={fcfa(b.commission)} />
         <StatCard label="Vous revient" value={fcfa(b.net)} />
         <StatCard label="Reste à recevoir" value={fcfa(b.balance)} hint={`Déjà reversé : ${fcfa(b.paidOut)}`} tone={b.balance > 0 ? "warn" : "default"} />
       </div>

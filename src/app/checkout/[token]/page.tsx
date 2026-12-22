@@ -1,3 +1,5 @@
+import { SiteMenu } from "@/components/SiteMenu";
+import { getCustomer } from "@/lib/customer-auth";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -35,9 +37,12 @@ export default async function CheckoutPage({ params }: { params: { token: string
   }
 
   const providers = await enabledProviders();
+  const customer = await getCustomer();
 
   return (
     <CheckoutView
+      menu={<SiteMenu name={customer?.name ?? null} />}
+      buyer={customer ? { name: customer.name, email: customer.email } : undefined}
       providers={providers}
       token={order.token}
       backHref={`/events/${order.event.slug}`}

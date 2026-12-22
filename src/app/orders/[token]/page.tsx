@@ -1,3 +1,4 @@
+import { SiteHeader } from "@/components/SiteHeader";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
@@ -52,6 +53,7 @@ export default async function OrderPage({
 
     return (
       <div className="min-h-screen bg-[#F6F7F8] pb-16">
+        <SiteHeader />
         <div className="mx-auto max-w-xl px-4 pt-8">
           <div className="rounded-3xl bg-white p-6 text-center shadow-card print:shadow-none">
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-green-100 text-green-700">
@@ -73,6 +75,9 @@ export default async function OrderPage({
                 Envoyer le lien sur WhatsApp
               </a>
             </div>
+            <Link href="/compte" className="mt-3 inline-block py-2 text-[13px] font-semibold text-brand print:hidden">
+              Retrouver mes billets avec un compte
+            </Link>
           </div>
 
           <div className="mt-5 space-y-5">
@@ -111,7 +116,9 @@ export default async function OrderPage({
   const failed = searchParams.payment === "failed" || (last && ["failed", "cancelled", "expired"].includes(last.status));
 
   return (
-    <div className="grid min-h-screen place-items-center px-6 py-10">
+    <div className="min-h-screen">
+      <SiteHeader />
+      <div className="grid place-items-center px-6 py-16">
       <div className="w-full max-w-md text-center">
         {order.status === "PENDING" && !failed && <OrderPoller token={order.token} />}
 
@@ -150,6 +157,7 @@ export default async function OrderPage({
             </p>
           </>
         )}
+      </div>
       </div>
     </div>
   );

@@ -26,16 +26,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#DC3330",
+  themeColor: "#C30B44",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" data-theme="dark" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("tk-theme");if(t==="bordeaux")document.documentElement.dataset.theme=t}catch(e){}`,
+            __html: `try{if(localStorage.getItem("tk-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`,
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

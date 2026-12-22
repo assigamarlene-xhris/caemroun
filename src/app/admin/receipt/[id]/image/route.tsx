@@ -56,7 +56,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: "#FFFFFF", padding: 44, fontFamily: "Inter", color: "#0F172A" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
           <div style={{ display: "flex", fontSize: 52, fontWeight: 700 }}>
-            Tik<span style={{ color: "#DC3330" }}>{SITE_NAME.replace(/^Tik/i, "") || "Afrik"}</span>
+            Tick<span style={{ color: "#C30B44" }}>237</span>
           </div>
           <div style={{ display: "flex", marginTop: 8, fontSize: 22, fontWeight: 700, letterSpacing: 4, color: "#64748B" }}>{r.title}</div>
           <div style={{ display: "flex", marginTop: 12, fontSize: 30, fontWeight: 700 }}>{r.number}</div>

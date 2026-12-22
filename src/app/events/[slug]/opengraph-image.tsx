@@ -16,7 +16,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
   const prices = visible ? e.ticketTypes.filter((t) => t.price > 0).map((t) => t.price) : [];
   const from = prices.length ? Math.min(...prices) : null;
 
-  const title = visible ? truncate(e.title, 70) : "TikAfrik";
+  const title = visible ? truncate(e.title, 70) : "Tick237";
   const titleSize = title.length > 40 ? 46 : title.length > 24 ? 54 : 70;
 
   return new ImageResponse(
@@ -39,7 +39,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: poster ? "64px 64px 64px 24px" : 72 }}>
           <div style={{ display: "flex", alignItems: "center" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 52, height: 52, borderRadius: 14, background: "#dc3330", fontSize: 32 }}>T</div>
-            <div style={{ display: "flex", marginLeft: 14, fontSize: 36 }}>TikAfrik</div>
+            <div style={{ display: "flex", marginLeft: 14, fontSize: 36 }}>Tick237</div>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column" }}>

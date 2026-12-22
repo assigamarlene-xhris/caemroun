@@ -208,7 +208,7 @@ enum OrganizerStatus {
   SUSPENDED
 }
 
-/// Organisateur tiers : crée un compte, publie ses événements, TikAfrik prend une commission
+/// Organisateur tiers : crée un compte, publie ses événements, Tick237 prend une commission
 model Organizer {
   id             String          @id @default(cuid())
   email          String          @unique
@@ -239,4 +239,16 @@ model Payout {
   createdAt   DateTime  @default(now())
 
   @@index([organizerId])
+}
+
+/// Compte d'un acheteur (facultatif : on peut payer sans compte). Le code est un PIN à 4 chiffres, haché.
+model Customer {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  name        String
+  pinHash     String
+  verifiedAt  DateTime?
+  failedCount Int       @default(0)
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
 }

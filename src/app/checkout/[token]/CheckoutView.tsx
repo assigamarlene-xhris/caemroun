@@ -20,9 +20,11 @@ type Props = {
   subtotal: number;
   discount: number;
   total: number;
+  menu?: React.ReactNode;
+  buyer?: { name: string; email: string };
 };
 
-export function CheckoutView({ providers, token, backHref, secondsLeft, event, items, subtotal, discount, total }: Props) {
+export function CheckoutView({ providers, token, backHref, secondsLeft, event, items, subtotal, discount, total, menu, buyer }: Props) {
   const router = useRouter();
   const [sheet, setSheet] = useState(false);
   const [expired, setExpired] = useState(secondsLeft <= 0);
@@ -38,7 +40,8 @@ export function CheckoutView({ providers, token, backHref, secondsLeft, event, i
           >
             <ArrowLeft className="h-6 w-6" />
           </button>
-          <div className="text-center">
+          <div className="absolute right-4 top-1/2 -translate-y-1/2">{menu}</div>
+          <div className="px-12 text-center">
             <h1 className="text-[15px] font-extrabold leading-tight">Récapitulatif de commande</h1>
             <p className={`mt-0.5 flex items-center justify-center gap-2 text-[13px] ${expired ? "text-brand" : "text-gray-500"}`}>
               <ClockFilled className="h-5 w-5" />
@@ -127,14 +130,14 @@ export function CheckoutView({ providers, token, backHref, secondsLeft, event, i
         </div>
       </div>
 
-      {sheet && <PaymentSheet providers={providers} token={token} total={total} onClose={() => setSheet(false)} />}
+      {sheet && <PaymentSheet buyer={buyer} providers={providers} token={token} total={total} onClose={() => setSheet(false)} />}
     </div>
   );
 }
 
 /* ───────────── Fenêtre de paiement ───────────── */
 
-function PaymentSheet({ providers, token, total, onClose }: { providers: Providers; token: string; total: number; onClose: () => void }) {
+function PaymentSheet({ providers, token, total, onClose, buyer }: { buyer?: Props["buyer"]; providers: Providers; token: string; total: number; onClose: () => void }) {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [country, setCountry] = useState(DEFAULT_COUNTRY.code);
@@ -143,8 +146,8 @@ function PaymentSheet({ providers, token, total, onClose }: { providers: Provide
   const [provider, setProvider] = useState<"geniuspay" | "fapshi">(providers.geniuspay ? "geniuspay" : "fapshi");
   const noProvider = !providers.geniuspay && !providers.fapshi;
   const fapshi = provider === "fapshi";
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(buyer?.name ?? "");
+  const [email, setEmail] = useState(buyer?.email ?? "");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

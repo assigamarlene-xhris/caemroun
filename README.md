@@ -1,4 +1,4 @@
-# TikAfrik : billetterie en ligne
+# Tick237 : billetterie en ligne
 
 Site de vente de tickets (interface calquée sur Tikerama) avec espace admin et paiement **GeniusPay**.
 

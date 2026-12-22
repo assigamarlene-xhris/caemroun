@@ -11,7 +11,7 @@ const VARS: [string, string, boolean][] = [
   ["SMTP_PORT", "465", !!process.env.SMTP_PORT],
   ["SMTP_USER", "l'adresse complète, ex. billets@tikafrik.store", !!process.env.SMTP_USER],
   ["SMTP_PASS", "le mot de passe de cette boîte mail", !!process.env.SMTP_PASS],
-  ["MAIL_FROM", "optionnel, ex. TikAfrik <billets@tikafrik.store>", !!process.env.MAIL_FROM],
+  ["MAIL_FROM", "optionnel, ex. Tick237 <billets@tikafrik.store>", !!process.env.MAIL_FROM],
 ];
 
 export default function EmailSettingsPage({ searchParams }: { searchParams: { ok?: string; err?: string } }) {

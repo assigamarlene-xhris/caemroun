@@ -42,7 +42,7 @@ async function main() {
         startsAt,
         venue: "Palais Polyvalent des Sports de Yaoundé, Carrefour Warda",
         city: "Yaoundé, Cameroun",
-        organizerName: "TikAfrik Live",
+        organizerName: "Tick237 Live",
         posterUrl: "/poster-placeholder.svg",
         published: true,
         description:

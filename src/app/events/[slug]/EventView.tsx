@@ -56,7 +56,7 @@ type EventData = {
 
 type Tab = "tickets" | "details" | "conditions";
 
-export function EventView({ event, tickets, draft }: { event: EventData; tickets: Ticket[]; draft: boolean }) {
+export function EventView({ event, tickets, draft, menu }: { event: EventData; tickets: Ticket[]; draft: boolean; menu?: React.ReactNode }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("tickets");
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -228,6 +228,7 @@ export function EventView({ event, tickets, draft }: { event: EventData; tickets
             <button onClick={toggleFav} aria-label="Ajouter aux favoris" aria-pressed={fav}>
               <Heart filled={fav} className={`h-7 w-7 ${fav ? "text-brand" : ""}`} />
             </button>
+            {menu}
           </div>
         </div>
       </header>

@@ -18,7 +18,7 @@ const SOCIALS: [string, string | undefined][] = [
 ];
 
 const BORDEAUX = "#3B0711";
-const RED = "#DC3330";
+const RED = "#C30B44";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 
@@ -186,7 +186,7 @@ export async function buildTicketEmail(order: MailOrder, event: MailEvent, ticke
   <!-- En-tête -->
   <tr><td class="px" bgcolor="${BORDEAUX}" style="background:${BORDEAUX};background-image:linear-gradient(135deg,#5C0B19 0%,#3B0711 55%,#1C0308 100%);padding:20px 28px 22px">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
-      <td class="hd-l" valign="middle" style="font-size:26px;font-weight:800;color:#FFFFFF;letter-spacing:-0.5px">Tik<span style="color:#FF4A47">Afrik</span></td>
+      <td class="hd-l" valign="middle" style="font-size:26px;font-weight:800;color:#FFFFFF;letter-spacing:-0.5px">Tick<span style="color:#FF4576">237</span></td>
       <td class="hd-r" valign="middle" align="right" style="color:#FFFFFF">
         <div style="font-size:13px;font-weight:800;letter-spacing:1.5px">BILLET NUMÉRIQUE</div>
         <div class="hd-ev" style="margin-top:2px;font-size:11px;letter-spacing:1px;color:#F1C9CD;text-transform:uppercase">${esc(cut(event.title, 42))}</div>
@@ -236,9 +236,9 @@ export async function buildTicketEmail(order: MailOrder, event: MailEvent, ticke
 
   <!-- Pied de page -->
   <tr><td class="px" bgcolor="${BORDEAUX}" align="center" style="background:${BORDEAUX};padding:20px 28px;color:#FFFFFF">
-    <div style="font-size:17px;font-weight:800">Merci d'avoir choisi TikAfrik !</div>
+    <div style="font-size:17px;font-weight:800">Merci d'avoir choisi Tick237 !</div>
     <div style="margin-top:3px;font-size:13px;color:#F1C9CD">Profitez pleinement de ${esc(cut(event.title, 60))} !</div>
-    <div style="margin:10px 0 2px;font-size:22px;font-weight:800;letter-spacing:-0.5px">Tik<span style="color:#FF4A47">Afrik</span></div>
+    <div style="margin:10px 0 2px;font-size:22px;font-weight:800;letter-spacing:-0.5px">Tick<span style="color:#FF4576">237</span></div>
     <div style="font-size:13px;color:#F1C9CD"><a href="${SITE_URL}" style="color:#F1C9CD;text-decoration:none;font-weight:700">${esc(SITE_URL.replace(/^https?:\/\//, ""))}</a></div>
     <div style="margin-top:6px;font-size:12px;line-height:1.6;color:#F1C9CD">Service client : <a href="mailto:${esc(CONTACT)}" style="color:#FFFFFF;font-weight:700;text-decoration:none">${esc(CONTACT)}</a>${PHONE ? ` · <a href="tel:${esc(PHONE.replace(/\s/g, ""))}" style="color:#FFFFFF;font-weight:700;text-decoration:none">${esc(PHONE)}</a>` : ""}<br>Indiquez votre numéro de commande ${esc(order.ref)}.</div>
     ${socials ? `<div style="margin-top:12px;font-size:13px">${socials}</div>` : ""}
@@ -273,7 +273,7 @@ export async function buildTicketEmail(order: MailOrder, event: MailEvent, ticke
     `- Chaque billet ne peut être utilisé qu'une seule fois.`,
     `- Ne partagez pas votre QR code avec une autre personne.`,
     ``,
-    `Merci d'avoir choisi TikAfrik ! — ${SITE_URL}`,
+    `Merci d'avoir choisi Tick237 ! — ${SITE_URL}`,
     `Service client : ${CONTACT}${PHONE ? ` · ${PHONE}` : ""}`,
   ].join("\n");
 

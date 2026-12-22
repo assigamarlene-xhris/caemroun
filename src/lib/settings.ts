@@ -10,7 +10,7 @@ export const SETTING_DEFAULTS = {
   site_keywords: "billetterie, tickets, événements, concert, Cameroun, Yaoundé, Douala, Mobile Money",
   site_og_image: "",
   google_verification: "",
-  commission_default: "10", // % prélevé par TikAfrik sur les ventes des organisateurs
+  commission_default: "10", // % prélevé par Tick237 sur les ventes des organisateurs
   organizers_open: "true", // inscriptions ouvertes
   organizers_auto_approve: "false", // true = compte actif tout de suite, sinon validation par l'admin
   organizers_review_events: "true", // true = chaque événement est validé par l'admin avant publication

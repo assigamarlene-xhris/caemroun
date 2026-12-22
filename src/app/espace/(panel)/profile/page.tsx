@@ -9,7 +9,7 @@ export default async function OrgProfilePage({ searchParams }: { searchParams: {
   const o = await requireOrganizer();
   return (
     <div className="max-w-4xl">
-      <PageHeader title="Mon profil" description="Vos coordonnées et le numéro sur lequel TikAfrik vous reverse vos ventes." />
+      <PageHeader title="Mon profil" description="Vos coordonnées et le numéro sur lequel Tick237 vous reverse vos ventes." />
       <Flash ok={searchParams.ok} err={searchParams.err} />
       <div className="space-y-8">
         <form action={saveOrgProfileAction} className="space-y-8">

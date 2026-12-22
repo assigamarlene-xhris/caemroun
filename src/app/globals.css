@@ -16,7 +16,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid #dc3330;
+    outline: 2px solid #e5114f;
     outline-offset: 2px;
   }
 }
@@ -68,33 +68,37 @@
   }
 }
 
-/* ───────────── Thème bordeaux (site public uniquement, jamais l'admin) ───────────── */
-html[data-theme="bordeaux"] {
+/* ───────────── Thème sombre Tick237 (site public uniquement, jamais l'admin) ───────────── */
+html[data-theme="dark"] {
   color-scheme: dark;
 }
-html[data-theme="bordeaux"] body:not(:has(.admin-root)) {
+html[data-theme="dark"] body:not(:has(.admin-root)) {
   color: #f4f4f5;
-  background: linear-gradient(165deg, #5c0b19 0%, #3b0711 42%, #1c0308 100%) fixed;
+  background: #09080b;
 
   /* pages : le fond vient du dégradé, les cartes restent noires */
   .min-h-screen.bg-white,
   .min-h-screen.bg-\[\#F6F7F8\] { background-color: transparent; }
 
-  .bg-white { background-color: #0b0b0d; }
+  .bg-white { background-color: #121014; }
+  .card { background-color: #121014; border-color: rgba(255, 255, 255, 0.14); }
   .bg-gray-100 { background-color: #1a1a1e; }
   .bg-gray-200 { background-color: #2a2a30; }
   .bg-tab { background-color: #141417; }
-  .bg-brand-soft { background-color: rgba(220, 51, 48, 0.2); }
+  .bg-brand-soft { background-color: rgba(229, 17, 79, 0.2); }
 
   .text-ink, .text-ink\/90 { color: #f4f4f5; }
   .text-mute, .text-gray-500, .text-gray-600, .text-gray-700 { color: #b4b4bd; }
   .text-gray-400 { color: #8d8d97; }
-  .text-brand { color: #ff4a47; }
+  .text-brand { color: #ff4576; }
+  .text-slate-900, .text-slate-800 { color: #f4f4f5; }
+  .text-slate-600, .text-slate-500, .label { color: #b4b4bd; }
+  .border-slate-200, .border-slate-300 { border-color: rgba(255, 255, 255, 0.14); }
 
   .border-gray-100, .border-gray-200, .border-gray-300 { border-color: rgba(255, 255, 255, 0.14); }
   .shadow-card, .shadow-sheet { box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); }
 
-  .bg-red-50 { background-color: rgba(220, 51, 48, 0.18); }
+  .bg-red-50 { background-color: rgba(229, 17, 79, 0.18); }
   .text-red-800 { color: #fecaca; }
   .bg-green-50, .bg-green-100 { background-color: rgba(16, 185, 129, 0.16); }
   .text-green-700, .text-green-800 { color: #6ee7b7; }

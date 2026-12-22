@@ -394,7 +394,7 @@ export async function setOrganizerStatusAction(formData: FormData) {
     go(here, "ok", "Compte suspendu : ses événements ne sont plus publiés.");
   }
   if (o.status === "PENDING") {
-    await notify(o.email, "Votre compte organisateur est actif", [`Bonjour ${o.name},`, "Votre compte organisateur TikAfrik est validé : vous pouvez créer votre événement et commencer à vendre."], {
+    await notify(o.email, "Votre compte organisateur est actif", [`Bonjour ${o.name},`, "Votre compte organisateur Tick237 est validé : vous pouvez créer votre événement et commencer à vendre."], {
       label: "Ouvrir mon espace",
       path: "/espace/connexion",
     });
@@ -469,7 +469,7 @@ export async function approveEventAction(formData: FormData) {
   if (!e) go("/admin/events", "err", "Événement introuvable.");
   await db.event.update({ where: { id }, data: { published: true, submittedAt: null, reviewNote: null } });
   if (e.organizer) {
-    await notify(e.organizer.email, `Votre événement est publié : ${e.title}`, [`Bonjour ${e.organizer.name},`, `« ${e.title} » est validé et visible sur TikAfrik : les ventes peuvent commencer.`], {
+    await notify(e.organizer.email, `Votre événement est publié : ${e.title}`, [`Bonjour ${e.organizer.name},`, `« ${e.title} » est validé et visible sur Tick237 : les ventes peuvent commencer.`], {
       label: "Voir l'événement",
       path: `/events/${e.slug}`,
     });

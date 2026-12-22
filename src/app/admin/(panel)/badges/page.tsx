@@ -71,7 +71,7 @@ export default async function BadgesPage({ searchParams }: { searchParams: { ok?
                   <ColorPicker name="color" value={b.color} uid={b.id} />
                   <input name="position" type="number" min={0} defaultValue={b.position} aria-label="Ordre d'affichage" title="Ordre d'affichage" className="input" />
                   <label className="flex items-center gap-2 text-[13px] font-medium">
-                    <input type="checkbox" name="active" defaultChecked={b.active} className="h-4 w-4 accent-[#DC3330]" />
+                    <input type="checkbox" name="active" defaultChecked={b.active} className="h-4 w-4 accent-[#C30B44]" />
                     Visible
                   </label>
                   <button className="btn btn-ghost">Enregistrer</button>

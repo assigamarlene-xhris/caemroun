@@ -1,7 +1,7 @@
+import { SiteHeader } from "@/components/SiteHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { effectiveRate } from "@/lib/commission";
 import { SITE_NAME } from "@/lib/env";
 import { getSettings } from "@/lib/settings";
@@ -26,17 +26,7 @@ export default async function SellPage() {
   const open = settings.organizers_open === "true";
   return (
     <div className="min-h-screen bg-white">
-      <header className="shadow-[0_1px_8px_rgba(0,0,0,.08)]">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
-          <Link href="/" className="text-xl font-extrabold tracking-tight">
-            Tik<span className="text-brand">{SITE_NAME.replace(/^Tik/i, "") || "Afrik"}</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/espace/connexion" className="text-[13px] font-semibold text-gray-600 hover:text-brand">Connexion</Link>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
       <main className="mx-auto max-w-4xl px-4 py-10">
         <h1 className="max-w-2xl text-[28px] font-extrabold leading-tight">Vendez les tickets de votre événement en ligne</h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-gray-600">

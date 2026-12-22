@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // Image de partage par défaut (WhatsApp, Facebook, X, LinkedIn…) : 1200 × 630
-export const alt = "TikAfrik — Billetterie en ligne au Cameroun";
+export const alt = "Tick237 — Billetterie en ligne au Cameroun";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -53,7 +53,7 @@ export default function Image() {
 
         <div style={{ display: "flex", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 64, height: 64, borderRadius: 16, background: "#dc3330", fontSize: 40 }}>T</div>
-          <div style={{ display: "flex", marginLeft: 18, fontSize: 48 }}>TikAfrik</div>
+          <div style={{ display: "flex", marginLeft: 18, fontSize: 48 }}>Tick237</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 700 }}>

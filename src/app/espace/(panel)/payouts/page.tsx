@@ -19,7 +19,7 @@ export default async function OrgPayoutsPage() {
     <div className="max-w-4xl">
       <PageHeader
         title="Reversements"
-        description={`Les paiements de vos clients arrivent chez TikAfrik, qui vous reverse le montant des ventes après une commission de ${effectiveRate(o.commissionRate, settings)} %.`}
+        description={`Les paiements de vos clients arrivent chez Tick237, qui vous reverse le montant des ventes après une commission de ${effectiveRate(o.commissionRate, settings)} %.`}
       />
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Ventes" value={fcfa(b.gross)} />

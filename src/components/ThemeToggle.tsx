@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 
 const KEY = "tk-theme";
 
-/** Bascule entre le thème clair et le thème bordeaux ; le choix est mémorisé sur l'appareil. */
+/** Bascule entre le thème sombre et le thème clair ; le choix est mémorisé sur l'appareil. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
-  useEffect(() => setDark(document.documentElement.dataset.theme === "bordeaux"), []);
+  useEffect(() => setDark(document.documentElement.dataset.theme !== "light"), []);
 
   function toggle() {
-    const next = dark ? "light" : "bordeaux";
+    const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem(KEY, next);
@@ -26,8 +26,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-pressed={dark}
-      aria-label={dark ? "Passer au thème clair" : "Passer au thème bordeaux"}
-      title={dark ? "Thème clair" : "Thème bordeaux"}
+      aria-label={dark ? "Passer au thème clair" : "Passer au thème sombre"}
+      title={dark ? "Thème clair" : "Thème sombre"}
       className={`grid h-9 w-9 place-items-center rounded-full border border-gray-200 transition hover:bg-gray-100 ${className}`}
     >
       {dark ? (

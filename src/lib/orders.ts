@@ -175,7 +175,7 @@ export async function cancelPendingOrder(orderId: string) {
 /* ───────────── Confirmation d'un paiement ───────────── */
 
 export async function markOrderPaid(orderId: string, opts: { note?: string; noEmail?: boolean } = {}) {
-  // Commission de TikAfrik, figée au moment du paiement (un changement de taux plus tard ne touche pas les ventes passées)
+  // Commission de Tick237, figée au moment du paiement (un changement de taux plus tard ne touche pas les ventes passées)
   let commission: { commissionRate: number; commissionAmount: number } | null = null;
   const meta = await db.order.findUnique({
     where: { id: orderId },

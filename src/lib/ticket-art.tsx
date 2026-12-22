@@ -107,7 +107,7 @@ export async function renderTicketArt(d: TicketArtData): Promise<Buffer> {
         {/* titre */}
         <div style={{ position: "absolute", top: 0, left: STRIPE + 6, width: width - STRIPE - 6, height: height - PLATE_H - 20, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "30px 36px 12px 34px" }}>
           <div style={{ display: "flex", fontSize: 36, fontWeight: 700, color: "#fff" }}>
-            Tik<span style={{ color: "#ff4a47" }}>Afrik</span>
+            Tick<span style={{ color: "#ff4576" }}>237</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", maxWidth: 540 }}>
             <div style={{ display: "flex", fontSize: titleSize, fontWeight: 700, lineHeight: 1.04, color: "#fff" }}>{d.title}</div>

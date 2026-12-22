@@ -61,7 +61,7 @@ export async function signupOrganizerAction(formData: FormData) {
     label: "Voir les organisateurs",
     path: `/admin/organizers/${organizer.id}`,
   });
-  await notify(d.email, "Votre compte organisateur TikAfrik", [
+  await notify(d.email, "Votre compte organisateur Tick237", [
     `Bonjour ${d.name},`,
     auto ? "Votre compte est actif : vous pouvez créer votre premier événement." : "Nous avons bien reçu votre demande. Notre équipe valide votre compte rapidement ; vous recevrez un e-mail dès qu'il sera actif.",
   ], auto ? { label: "Ouvrir mon espace", path: "/espace" } : undefined);

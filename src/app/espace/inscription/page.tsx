@@ -1,3 +1,4 @@
+import { SiteHeader } from "@/components/SiteHeader";
 import Link from "next/link";
 import { Flash } from "@/components/Flash";
 import { effectiveRate } from "@/lib/commission";
@@ -13,11 +14,10 @@ export default async function OrgSignupPage({ searchParams }: { searchParams: { 
   const rate = effectiveRate(null, settings);
   const open = settings.organizers_open === "true";
   return (
-    <div className="admin-root lining grid min-h-screen place-items-center bg-[#F4F5F7] px-5 py-10 font-admin">
+    <div className="min-h-screen bg-[#F6F7F8] font-admin text-ink">
+      <SiteHeader />
+      <div className="grid place-items-center px-5 py-10">
       <form action={signupOrganizerAction} className="w-full max-w-md">
-        <Link href="/" className="mb-6 inline-block text-xl font-extrabold tracking-tight text-slate-900">
-          Tik<span className="text-brand">{SITE_NAME.replace(/^Tik/i, "") || "Afrik"}</span>
-        </Link>
         <h1 className="text-[22px] font-bold tracking-tight text-slate-900">Vendre mes tickets</h1>
         <p className="mb-6 mt-1 text-[13px] text-slate-500">Créez votre compte organisateur, ajoutez votre événement et encaissez par Mobile Money.</p>
         <Flash err={searchParams.err} />
@@ -48,7 +48,7 @@ export default async function OrgSignupPage({ searchParams }: { searchParams: { 
               <input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" className="input" />
             </div>
             <label className="flex items-start gap-2.5 text-[13px] text-slate-600">
-              <input type="checkbox" name="terms" required className="mt-0.5 h-4 w-4 accent-[#DC3330]" />
+              <input type="checkbox" name="terms" required className="mt-0.5 h-4 w-4 accent-brand" />
               <span>
                 J'accepte que {SITE_NAME} prélève une commission de <strong>{rate} %</strong> sur le prix des tickets vendus, et de lui confier l'encaissement. Voir la{" "}
                 <Link href="/confidentialite" target="_blank" className="font-semibold text-brand hover:underline">politique de confidentialité</Link>.
@@ -61,6 +61,7 @@ export default async function OrgSignupPage({ searchParams }: { searchParams: { 
           Déjà un compte ? <Link href="/espace/connexion" className="font-semibold text-brand hover:underline">Se connecter</Link>
         </p>
       </form>
+      </div>
     </div>
   );
 }

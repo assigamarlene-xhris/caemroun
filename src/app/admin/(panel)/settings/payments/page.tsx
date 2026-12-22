@@ -30,7 +30,7 @@ export default async function PaymentSettingsPage({ searchParams }: { searchPara
                 <Pill tone={fapshiOn && configured ? "green" : "gray"}>{fapshiOn && configured ? "Actif pour les clients" : "Désactivé"}</Pill>
               </div>
               <label className="flex items-center gap-2.5 text-[13px] font-semibold">
-                <input type="checkbox" name="fapshi_enabled" defaultChecked={fapshiOn} className="h-4 w-4 accent-[#DC3330]" />
+                <input type="checkbox" name="fapshi_enabled" defaultChecked={fapshiOn} className="h-4 w-4 accent-[#C30B44]" />
                 Activer Fapshi
               </label>
             </div>
@@ -67,7 +67,7 @@ export default async function PaymentSettingsPage({ searchParams }: { searchPara
               <Pill tone={gpConfigured ? "green" : "amber"}>{gpConfigured ? "Service connecté" : "Service non configuré"}</Pill>
             </div>
             <label className="flex items-center gap-2.5 text-[13px] font-semibold">
-              <input type="checkbox" name="geniuspay_enabled" defaultChecked={s.geniuspay_enabled === "true"} className="h-4 w-4 accent-[#DC3330]" />
+              <input type="checkbox" name="geniuspay_enabled" defaultChecked={s.geniuspay_enabled === "true"} className="h-4 w-4 accent-[#C30B44]" />
               Activer GeniusPay
             </label>
           </div>

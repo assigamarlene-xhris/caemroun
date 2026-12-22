@@ -129,7 +129,7 @@ export default async function OrderDetail({
                   <input id="reference" name="reference" maxLength={100} className="input" />
                 </div>
                 <label className="flex items-center gap-2 text-[13px] font-medium">
-                  <input type="checkbox" name="sendEmail" defaultChecked className="h-4 w-4 accent-[#DC3330]" />
+                  <input type="checkbox" name="sendEmail" defaultChecked className="h-4 w-4 accent-[#C30B44]" />
                   Envoyer l'e-mail avec les tickets au client{o.customerEmail ? ` (${o.customerEmail})` : " : aucune adresse e-mail sur cette commande"}
                 </label>
                 <ConfirmButton message="Confirmer que le paiement a bien été reçu ? Les tickets seront générés." className="btn btn-primary">

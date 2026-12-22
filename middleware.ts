@@ -26,8 +26,8 @@ export async function middleware(req: NextRequest) {
   const secret = process.env.AUTH_SECRET;
   if (token && secret) {
     try {
-      await jwtVerify(token, new TextEncoder().encode(secret));
-      return NextResponse.next();
+      const { payload } = await jwtVerify(token, new TextEncoder().encode(secret));
+      if (!payload.role && payload.email) return NextResponse.next();
     } catch {
       /* session invalide ou expirée */
     }

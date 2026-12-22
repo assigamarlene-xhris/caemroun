@@ -5,7 +5,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        brand: { DEFAULT: "#DC3330", dark: "#C22A27", soft: "#FCE4E2" },
+        brand: { DEFAULT: "#C30B44", dark: "#9E0736", soft: "#FBE0E9" },
         ink: "#222426",
         mute: "#6B7280",
         tab: "#E8EAEE",
