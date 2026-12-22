@@ -55,3 +55,21 @@ export async function deleteEventCompletely(eventId: string) {
     { timeout: 30_000 },
   );
 }
+
+/**
+ * Efface toutes les ventes du site : commandes (avec leurs tickets, lignes et paiements) et reversements,
+ * puis remet à zéro les compteurs de places et de codes promo. Les événements et les comptes sont conservés.
+ */
+export async function deleteAllSales() {
+  return db.$transaction(
+    async (tx) => {
+      const orders = await tx.order.deleteMany({});
+      // sans les ventes, les reversements laisseraient des soldes d'organisateurs négatifs
+      await tx.payout.deleteMany({});
+      await tx.ticketType.updateMany({ data: { sold: 0, reserved: 0 } });
+      await tx.coupon.updateMany({ data: { usedCount: 0 } });
+      return { orders: orders.count };
+    },
+    { timeout: 30_000 },
+  );
+}
