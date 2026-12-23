@@ -12,7 +12,8 @@ import { cancelPendingOrder, markOrderPaid, syncOrderPayment } from "@/lib/order
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { BADGE_COLORS } from "@/lib/badges";
 import { isTagKey } from "@/lib/tags";
-import { fapshiConfigured, saveSettings } from "@/lib/settings";
+import { fapshiConfigured } from "@/lib/fapshi";
+import { saveSettings } from "@/lib/settings";
 import { mailConfigured, sendMail } from "@/lib/mail";
 import { SITE_NAME } from "@/lib/env";
 import { previewTicketEmail, sendOrderTicketsEmail } from "@/lib/ticket-email";
@@ -317,8 +318,8 @@ export async function savePaymentSettingsAction(formData: FormData) {
   const fapshi = checked(formData, "fapshi_enabled");
   const mode = str(formData, "fapshi_mode") === "live" ? "live" : "sandbox";
 
-  if (fapshi && !fapshiConfigured()) {
-    go(here, "err", "Fapshi ne peut pas être activé : ajoutez FAPSHI_API_USER et FAPSHI_API_KEY dans les variables d'environnement, puis redéployez.");
+  if (fapshi && !(await fapshiConfigured())) {
+    go(here, "err", "Fapshi ne peut pas être activé : ajoutez FAPSHI_API_USER et FAPSHI_API_KEY dans les variables du service de paiement, puis redéployez-le.");
   }
   await saveSettings({
     geniuspay_enabled: geniuspay ? "true" : "false",

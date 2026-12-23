@@ -108,7 +108,7 @@ Sur la page d'un événement, le bouton « Voir sur Google Maps » ouvre le lieu
 
 Fapshi est **désactivé par défaut** : rien ne change pour vos clients tant que vous ne l'activez pas.
 
-1. Dans Vercel, ajoutez `FAPSHI_API_USER` et `FAPSHI_API_KEY` (clés sandbox pour commencer), puis redéployez.
+1. Sur le service de paiement (root directory `payment`), ajoutez `FAPSHI_API_USER` et `FAPSHI_API_KEY` (clés sandbox pour commencer), puis redéployez-le. Rien à ajouter sur Vercel.
 2. Dans le tableau de bord Fapshi, renseignez le webhook : `https://TON-DOMAINE/api/webhooks/fapshi`.
 3. Admin → **Paiements** : choisissez « Test (sandbox) », cochez **Activer Fapshi**, enregistrez. Faites un achat d'essai, puis passez en « Production » avec les clés live.
 

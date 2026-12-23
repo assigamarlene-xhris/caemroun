@@ -1,10 +1,11 @@
 import { getSettings } from "./settings";
 
 /**
- * Client Fapshi (https://docs.fapshi.com).
+ * Client Fapshi (https://docs.fapshi.com), via le service de paiement (dossier payment/).
+ * Le site n'appelle pas Fapshi directement : les clés restent sur le service de paiement.
  * - POST /initiate-pay        → crée un lien de paiement (page hébergée Fapshi : MTN MoMo / Orange Money)
  * - GET  /payment-status/{id} → statut d'une transaction : CREATED | PENDING | SUCCESSFUL | FAILED | EXPIRED
- * Authentification : en-têtes `apiuser` et `apikey`. Montant minimum : 100 F CFA.
+ * Montant minimum : 100 F CFA.
  */
 
 export class FapshiError extends Error {
@@ -26,39 +27,54 @@ export type FapshiPayment = {
   link?: string | null;
 };
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const user = process.env.FAPSHI_API_USER;
-  const key = process.env.FAPSHI_API_KEY;
-  if (!user || !key) throw new FapshiError("Fapshi n'est pas configuré (clés manquantes)", 500, "NOT_CONFIGURED");
-
+async function call<T>(path: string, init?: RequestInit, timeoutMs = 25_000): Promise<T> {
+  const base = (process.env.PAYMENT_SERVICE_URL || "").replace(/\/$/, "");
+  const secret = process.env.PAYMENT_SERVICE_SECRET;
+  if (!base || !secret) {
+    throw new FapshiError("Le service de paiement n'est pas configuré", 500, "NOT_CONFIGURED");
+  }
   const settings = await getSettings();
-  const base = settings.fapshi_mode === "live" ? "https://live.fapshi.com" : "https://sandbox.fapshi.com";
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 20_000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(base + path, {
+    const res = await fetch(`${base}/fapshi${path}`, {
       ...init,
-      headers: { apiuser: user, apikey: key, "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "x-service-secret": secret,
+        "x-fapshi-mode": settings.fapshi_mode,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
       signal: ctrl.signal,
       cache: "no-store",
     });
     const text = await res.text();
-    let json: (Record<string, unknown> & { message?: string }) | null = null;
+    let json: { success?: boolean; data?: T; error?: { code?: string; message?: string } } | null = null;
     try {
       json = JSON.parse(text);
     } catch {
       /* réponse non JSON */
     }
-    if (!res.ok || !json) {
-      throw new FapshiError(json?.message || `Erreur Fapshi (${res.status})`, res.status);
+    if (!res.ok || !json || json.success === false || json.data === undefined) {
+      throw new FapshiError(json?.error?.message || `Erreur du service de paiement (${res.status})`, res.status, json?.error?.code);
     }
-    return json as T;
+    return json.data;
   } catch (e) {
     if (e instanceof FapshiError) throw e;
-    throw new FapshiError("Fapshi est injoignable, réessayez dans un instant", 502, "NETWORK");
+    throw new FapshiError("Le service de paiement est injoignable, réessayez dans un instant", 502, "NETWORK");
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/** Les clés Fapshi sont sur le service de paiement : on lui demande si elles sont présentes. */
+export async function fapshiConfigured() {
+  try {
+    return (await call<{ configured: boolean }>("/config", undefined, 8_000)).configured === true;
+  } catch (e) {
+    console.error("[fapshi] service de paiement indisponible", e);
+    return false;
   }
 }
 

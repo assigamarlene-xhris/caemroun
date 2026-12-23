@@ -1,7 +1,8 @@
 import { PageHeader, Pill, Section } from "@/components/admin/ui";
 import { Flash } from "@/components/Flash";
 import { SITE_URL } from "@/lib/env";
-import { fapshiConfigured, getSettings } from "@/lib/settings";
+import { fapshiConfigured } from "@/lib/fapshi";
+import { getSettings } from "@/lib/settings";
 import { savePaymentSettingsAction } from "@/app/admin/actions";
 
 export const metadata = { title: "Paiements" };
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PaymentSettingsPage({ searchParams }: { searchParams: { ok?: string; err?: string } }) {
   const s = await getSettings();
-  const configured = fapshiConfigured();
+  const configured = await fapshiConfigured();
   const gpConfigured = !!process.env.PAYMENT_SERVICE_URL && !!process.env.PAYMENT_SERVICE_SECRET;
   const fapshiOn = s.fapshi_enabled === "true";
 
@@ -46,9 +47,9 @@ export default async function PaymentSettingsPage({ searchParams }: { searchPara
 
             <ol className="space-y-3 rounded-lg bg-slate-50 p-4 text-[13px] leading-relaxed text-slate-600">
               <li>
-                <span className="font-semibold text-slate-900">1. Clés API.</span> Dans les variables d'environnement du site (Vercel), ajoutez{" "}
+                <span className="font-semibold text-slate-900">1. Clés API.</span> Dans les variables du service de paiement (dossier payment), ajoutez{" "}
                 <code className="rounded bg-white px-1.5 py-0.5 text-[12px] ring-1 ring-slate-200">FAPSHI_API_USER</code> et{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[12px] ring-1 ring-slate-200">FAPSHI_API_KEY</code>, puis redéployez. Elles ne sont jamais stockées dans la base.
+                <code className="rounded bg-white px-1.5 py-0.5 text-[12px] ring-1 ring-slate-200">FAPSHI_API_KEY</code>, puis redéployez le service. Elles ne sont jamais stockées dans la base.
               </li>
               <li>
                 <span className="font-semibold text-slate-900">2. Webhook.</span> Dans le tableau de bord Fapshi, renseignez cette URL pour votre service :

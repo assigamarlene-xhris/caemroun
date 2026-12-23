@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { db } from "./db";
+import { fapshiConfigured } from "./fapshi";
 
 /** Réglages modifiables depuis l'admin, stockés en base (clé / valeur). */
 export const SETTING_DEFAULTS = {
@@ -41,9 +42,6 @@ export async function saveSettings(entries: Partial<Record<SettingKey, string>>)
 
 /* ───────────── Fapshi ───────────── */
 
-/** Les clés Fapshi restent dans les variables d'environnement (jamais en base). */
-export const fapshiConfigured = () => !!(process.env.FAPSHI_API_USER && process.env.FAPSHI_API_KEY);
-
 export type Providers = { geniuspay: boolean; fapshi: boolean };
 
 /** Moyens de paiement réellement utilisables : activés dans l'admin ET configurés. */
@@ -51,6 +49,6 @@ export async function enabledProviders(): Promise<Providers> {
   const s = await getSettings();
   return {
     geniuspay: s.geniuspay_enabled === "true",
-    fapshi: s.fapshi_enabled === "true" && fapshiConfigured(),
+    fapshi: s.fapshi_enabled === "true" && (await fapshiConfigured()),
   };
 }

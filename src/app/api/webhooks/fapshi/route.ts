@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { fapshiGetStatus } from "@/lib/fapshi";
+import { fapshiConfigured, fapshiGetStatus } from "@/lib/fapshi";
 import { applyGatewayStatus } from "@/lib/orders";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
-import { fapshiConfigured } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +20,7 @@ export async function POST(req: Request) {
   if (!transId || !/^[A-Za-z0-9_-]{6,40}$/.test(transId)) {
     return NextResponse.json({ error: "transId manquant ou invalide" }, { status: 400 });
   }
-  if (!fapshiConfigured()) return NextResponse.json({ error: "Fapshi non configuré" }, { status: 503 });
+  if (!(await fapshiConfigured())) return NextResponse.json({ error: "Fapshi non configuré" }, { status: 503 });
 
   try {
     const known = await db.payment.findUnique({ where: { reference: transId }, select: { id: true } });

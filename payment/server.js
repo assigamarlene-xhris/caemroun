@@ -6,6 +6,11 @@ const GP_BASE = (process.env.GENIUSPAY_BASE_URL || "https://pay.genius.ci/api/v1
 const SERVICE_SECRET = process.env.PAYMENT_SERVICE_SECRET || "";
 const APP_URL = (process.env.APP_URL || "").replace(/\/$/, "");
 
+// L'environnement (test / production) est choisi dans Admin → Paiements : le site le transmet à chaque appel.
+const fapshiBase = (mode) =>
+  (process.env.FAPSHI_BASE_URL || (mode === "live" ? "https://live.fapshi.com" : "https://sandbox.fapshi.com")).replace(/\/$/, "");
+const fapshiConfigured = () => !!(process.env.FAPSHI_API_USER && process.env.FAPSHI_API_KEY);
+
 const send = (res, status, body) => {
   res.writeHead(status, { "Content-Type": "application/json" });
   res.end(JSON.stringify(body));
@@ -62,6 +67,41 @@ async function callGeniusPay(path, init = {}) {
     return { status: r.status, json };
   } catch {
     return { status: 502, json: { success: false, error: { code: "NETWORK", message: "GeniusPay est injoignable, réessayez dans un instant" } } };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ───────── Appel à l'API Fapshi ───────── */
+async function callFapshi(mode, path, init = {}) {
+  const fail = (status, code, message) => ({ status, json: { success: false, error: { code, message } } });
+  if (!fapshiConfigured()) return fail(500, "NOT_CONFIGURED", "Clés Fapshi manquantes sur le service de paiement");
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20_000);
+  try {
+    const r = await fetch(fapshiBase(mode) + path, {
+      ...init,
+      headers: {
+        apiuser: process.env.FAPSHI_API_USER,
+        apikey: process.env.FAPSHI_API_KEY,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      signal: ctrl.signal,
+    });
+    let json = null;
+    try {
+      json = JSON.parse(await r.text());
+    } catch {
+      /* réponse non JSON */
+    }
+    if (!r.ok || !json) {
+      return fail(r.ok ? 502 : r.status, "FAPSHI_ERROR", json?.message || `Erreur Fapshi (${r.status})`);
+    }
+    return { status: 200, json: { success: true, data: json } };
+  } catch {
+    return fail(502, "NETWORK", "Fapshi est injoignable, réessayez dans un instant");
   } finally {
     clearTimeout(timer);
   }
@@ -124,10 +164,47 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    /* ── Webhook Fapshi → transmis au site, qui revérifie le statut auprès de Fapshi avant de valider ── */
+    if (req.method === "POST" && path === "/webhooks/fapshi") {
+      const raw = await readBody(req);
+      if (!APP_URL) return send(res, 500, { error: "APP_URL manquant" });
+      try {
+        const r = await fetch(`${APP_URL}/api/webhooks/fapshi`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: raw,
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (!r.ok) console.error("[webhook fapshi] le site a répondu", r.status);
+        return send(res, r.ok ? 200 : 502, { received: r.ok });
+      } catch (e) {
+        console.error("[webhook fapshi] site injoignable", e);
+        return send(res, 502, { error: "Site injoignable" });
+      }
+    }
+
     /* ── Routes appelées par le site : protégées par le secret partagé ── */
-    if (path === "/payments" || path.startsWith("/payments/")) {
+    if (path === "/payments" || path.startsWith("/payments/") || path.startsWith("/fapshi/")) {
       if (!SERVICE_SECRET || !safeEqual(req.headers["x-service-secret"] ?? "", SERVICE_SECRET)) {
         return send(res, 401, { success: false, error: { code: "UNAUTHORIZED", message: "Non autorisé" } });
+      }
+
+      if (req.method === "GET" && path === "/fapshi/config") {
+        return send(res, 200, { success: true, data: { configured: fapshiConfigured() } });
+      }
+      const mode = req.headers["x-fapshi-mode"];
+      if (req.method === "POST" && path === "/fapshi/initiate-pay") {
+        const raw = await readBody(req);
+        const out = await callFapshi(mode, "/initiate-pay", { method: "POST", body: raw });
+        return send(res, out.status, out.json);
+      }
+      if (req.method === "GET" && path.startsWith("/fapshi/payment-status/")) {
+        const transId = path.slice("/fapshi/payment-status/".length);
+        if (!/^[A-Za-z0-9_-]{1,64}$/.test(transId)) {
+          return send(res, 400, { success: false, error: { message: "Référence invalide" } });
+        }
+        const out = await callFapshi(mode, `/payment-status/${transId}`);
+        return send(res, out.status, out.json);
       }
 
       if (req.method === "POST" && path === "/payments") {
